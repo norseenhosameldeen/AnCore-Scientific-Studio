@@ -1,17 +1,17 @@
 # AnCore Scientific Studio v2.0.0 — Reproducible Version-Locked Environment
 # Captured on: macOS-26.5.1-arm64-arm-64bit | Python 3.12.11
-# CLI binaries: AutoDock Vina v1.2.5 | Open Babel 3.1.0 -- Nov 30 2023 -- 21:06:35 | :-) GROMACS - gmx, 2024.3-Homebrew (-:
+# CLI binaries: AutoDock Vina v1.2.5 (Python package vina==1.2.6) | Open Babel 3.1.0 -- Nov 30 2023 -- 21:06:35 | :-) GROMACS - gmx, 2024.3-Homebrew (-:
 name: ancore-v2
 channels:
   - conda-forge
 dependencies:
   - python=3.12.11
-  - openbabel
-  - autodock-vina
+  - openbabel=3.1.0
+  - autodock-vina=1.2.5
   - openmm=8.5.2
   - openmmforcefields=0.16.0
   - openff-toolkit=0.19.1
-  - pdbfixer
+  - pdbfixer=1.12.0
   - numpy=2.3.3
   - scipy=1.16.1
   - pandas=2.3.1

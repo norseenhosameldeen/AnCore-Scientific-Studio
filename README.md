@@ -25,9 +25,9 @@
 
 | Stage | Script | Core Engines & Methodology | Key Quality Gates & Outputs |
 | :---: | :--- | :--- | :--- |
-| **1** | [`stage1_target_prep.py`](AnCore_v2/src/stage1_target_prep.py) | PDBFixer, OpenMM `AMBER14 / GBn2`, OpenBabel | Biological assembly expansion (`REMARK 350 BIOMT`) & interface chain retention; 5.0 Å catalytic metals & bridging crystallographic waters; **holo and apo** pocket/box workflows; pH 7.4 restrained L-BFGS minimization; **Eq. 2 steric clash gate** (`min d_ij >= 2.10 Å`) |
+| **1** | [`stage1_target_prep.py`](AnCore_v2/src/stage1_target_prep.py) | PDBFixer, OpenMM `AMBER14 / GBn2`, OpenBabel | Biological assembly expansion (`REMARK 350 BIOMT`) & interface chain retention; catalytic metals (`6.0 Å` CLI / `5.0 Å` GUI) & `5.0 Å` bridging crystallographic waters; **holo and apo** pocket/box workflows; pH 7.4 restrained L-BFGS minimization; **Eq. 1 steric clash gate** (`min d_ij >= 2.10 Å`) |
 | **2** | [`stage2_redock_gate.py`](AnCore_v2/src/stage2_redock_gate.py) | AutoDock Vina 1.2, `spyrmsd` | **Non-circular Phase B redocking gate** (`spyrmsd` graph-automorphism symmetry-corrected heavy-atom RMSD `<= 2.00 Å` evaluated strictly on unbiased Phase B Top-1; Phase A crystal-seeded local BFGS excluded from `gate_passed`); clean `SKIPPED_APO` bypass for apo targets |
-| **3** | [`stage3_ligand_prep.py`](AnCore_v2/src/stage3_ligand_prep.py) | `dimorphite_dl`, RDKit (ETKDGv3 / MMFF94s), Meeko | pH 7.4 microspecies ionization (`dimorphite_dl` with OpenBabel/SMARTS fallback), ETKDGv3 3D conformer generation & MMFF94s relaxation, Meeko PDBQT preparation, physicochemical descriptors, and automated **undefined-stereocenter & covalent-warhead audit flags** |
+| **3** | [`stage3_ligand_prep.py`](AnCore_v2/src/stage3_ligand_prep.py) | RDKit (SMARTS pH 7.4 / ETKDGv3 / MMFF94s), OpenBabel, `dimorphite_dl`, Meeko | pH 7.4 microspecies ionization (`rdkit_smarts_pH7.4` default in `auto` mode, with OpenBabel/`dimorphite_dl` selectable/fallback), ETKDGv3 3D conformer generation & MMFF94s relaxation, Meeko PDBQT preparation, physicochemical descriptors, and automated **undefined-stereocenter & covalent-warhead audit flags** |
 | **4** | [`stage4_tri_screening.py`](AnCore_v2/src/stage4_tri_screening.py) | AutoDock Vina, Vinardo, AutoDock4 (pairwise/grid) | Tri-scoring consensus docking fused via **tie-aware Cormack Reciprocal Rank Fusion (`RRF k=60`)**, reported alongside single-engine scores, RawMean, and Mean Z-score comparators |
 | **5** | [`stage5_interaction_fingerprints.py`](AnCore_v2/src/stage5_interaction_fingerprints.py) | AnCore 3D Multi-Chain Geometric IFP Engine | Multi-chain interaction fingerprints enforcing **`D–H···A >= 120°`** hydrogen-bond angular geometry (with explicit distance-only fallback tracking when hydrogens are absent) and Tanimoto IFP similarity (`T_IFP`) to the co-crystal reference |
 | **6** | [`stage6_md_triage.py`](AnCore_v2/src/stage6_md_triage.py) | OpenMM 8.5.2 (`AMBER14 / GAFF-2.11 / GBn2` & `TIP3P`), GROMACS template exporter | **Mode A**: all-atom minimization; **Mode B**: unbiased all-atom Langevin MD triage (clash relief, core/full RMSD, pocket & polar contact retention with zero-polar-contact guard); **Mode C**: explicit-solvent `TIP3P / PME` 50–100 ns production package export (see GROMACS `TEMPLATE_ONLY` notice below) |
@@ -58,7 +58,7 @@ All headline metrics below are taken verbatim from [`AnCore_v2/audit_exports/mas
 * **Stage 2 Non-Circular Redocking Gate:** **7/10 targets PASS** (`<= 2.00 Å` Phase B Top-1 `spyrmsd`: `AR` 0.527 Å, `DHFR` 0.975 Å, `HDAC8` 1.536 Å, `P38_ALPHA` 0.770 Å, `PARP_1` 1.157 Å, `PDE5` 0.806 Å, `THROMBIN` 0.989 Å; disclosed failures: `CDK2`, `HIV1PR`, `PPARG`).
 * **Analogue & Ligand-Property Controls:** `RRF k=60` mean ROC-AUC remains **0.675** after excluding close co-crystal analogues (Morgan Tanimoto `Tc < 0.70`), and outperforms all 7 ligand-only descriptor baselines (highest: HBD `0.610`, cLogP `0.576`, MW `0.566`).
 * **Stage 5 Angular H-Bond Filtering:** Across `11,518` analyzed complexes, Stage 5 accepted `13,127` angle-validated H-bonds (`2,082` distance-fallback) and **rejected 19,648 geometrically invalid H-bonds** (`D–H···A < 120°`), achieving higher mean active vs. decoy `T_IFP` on **10/10 targets** (`Mean ROC-AUC = 0.677`).
-* **Stage 6 OpenMM MD Triage:** Evaluated across `8` non-metalloenzyme targets (`79` Mode B OK, `1` failed): relieved **56/56** positive docked steric clashes (`100%` relief to negative interaction energies) and separated actives from decoys via `pocket_contact_retention` (median `0.971` vs. `0.941`, two-sided Mann–Whitney `p = 0.0080`, Holm–Bonferroni **`p_Holm = 0.0477`**). Size/charge diagnostics (`rho_size_eint = -0.466`, `rho_charge_eint = 0.0392`) are transparently reported.
+* **Stage 6 OpenMM MD Triage:** Evaluated across `8` non-metalloenzyme targets (`79` Mode B OK, `1` failed): relieved **56/56** positive docked steric clashes (`100%` relief to negative interaction energies) and separated actives from decoys via `pocket_contact_retention` (median `0.971` vs. `0.941`, two-sided Mann–Whitney `p = 0.0080`, Holm–Bonferroni **`p_Holm = 0.0477`**). Size/charge diagnostics (`rho_size_eint = -0.466`, absolute charge `|q|` `rho_charge_eint = 0.0392`) are transparently reported.
 * **Automated Validation Suite:** **7/7** unit and regression tests pass in [`AnCore_v2/tests/test_ancore_v2.py`](AnCore_v2/tests/test_ancore_v2.py).
 
 > **Obtaining Raw DEKOIS 2.0 Datasets:** Third-party raw DEKOIS 2.0 input files (`dekois2_data/`, `00_Inputs/`) and multi-gigabyte docked pose/trajectory caches are excluded from Git to respect third-party redistribution terms and keep cloning fast. Download the official DEKOIS 2.0 benchmark sets from the [DEKOIS 2.0 repository (University of Tübingen)](http://www.pharmchem.uni-tuebingen.de/dekois/) (Bauer et al., *J. Chem. Inf. Model.* 2013, 53, 1447–1462) and place them under `AnCore_v2/dekois2_data/` to re-run the full benchmark from scratch via [`AnCore_v2/src/run_dekois2_benchmark.py`](AnCore_v2/src/run_dekois2_benchmark.py). Lightweight stage manifests, audit exports, and triage summaries are included so the test suite passes out of the box on a fresh clone.
@@ -99,7 +99,7 @@ Activate the environment first (`conda activate ancore-v2`) from the repository 
 ### 1. Holo Target Workflow (Co-Crystal Ligand Present)
 
 ```bash
-# Stage 1 — Target prep (biological assembly + 5.0 Å metals/waters + OpenMM relaxation + clash gate)
+# Stage 1 — Target prep (biological assembly + 6.0 Å CLI / 5.0 Å GUI metals, 5.0 Å waters + OpenMM relaxation + clash gate)
 python3 AnCore_v2/src/stage1_target_prep.py \
   --pdb-id 1STP --out-dir workspaces_custom/1STP \
   --chain ALL --keep-interface-chains --keep-metals --keep-waters
@@ -108,7 +108,7 @@ python3 AnCore_v2/src/stage1_target_prep.py \
 python3 AnCore_v2/src/stage2_redock_gate.py \
   --pdb-id 1STP --out-dir workspaces_custom --exhaustiveness 16 --seed 42
 
-# Stage 3 — pH 7.4 ligand ionization (dimorphite_dl) + ETKDGv3/MMFF94s + stereo/warhead audit
+# Stage 3 — pH 7.4 ligand ionization (rdkit_smarts_pH7.4 default) + ETKDGv3/MMFF94s + stereo/warhead audit
 python3 AnCore_v2/src/stage3_ligand_prep.py \
   --pdb-id 1STP --out-dir workspaces_custom --smiles my_ligands.smi --ph 7.4
 
@@ -151,7 +151,8 @@ python3 AnCore_v2/src/stage6_md_triage.py --pdb-id MY_APO --out-dir workspaces_c
 Verify all 7 mathematical invariants, apo/biological-assembly workflows, non-circular Stage 2 gates, 10-target audit integrity, and Stage 6 clash relief on a fresh clone:
 
 ```bash
-pytest AnCore_v2/tests/test_ancore_v2.py -v
+python3 -m unittest -v AnCore_v2/tests/test_ancore_v2.py
+# (or: pytest AnCore_v2/tests/test_ancore_v2.py -v)
 ```
 
 ---
