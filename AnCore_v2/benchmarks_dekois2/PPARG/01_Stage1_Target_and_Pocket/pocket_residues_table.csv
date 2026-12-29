@@ -1,0 +1,32 @@
+residue_id,res_name,chain_id,res_seq,chemical_class,min_distance_A,heavy_atom_count
+Leu255,LEU,D,255,Hydrophobic,4.145,8
+Glu259,GLU,D,259,Charged/Salt-Bridge,4.798,9
+Ala278,ALA,D,278,Hydrophobic,4.973,5
+Arg280,ARG,D,280,Charged/Salt-Bridge,3.43,11
+Ile281,ILE,D,281,Hydrophobic,3.799,8
+Phe282,PHE,D,282,Aromatic,3.181,11
+Gly284,GLY,D,284,Hydrophobic,3.622,4
+Cys285,CYS,D,285,Polar H-Bonding,3.234,6
+Gln286,GLN,D,286,Polar H-Bonding,3.192,9
+Arg288,ARG,D,288,Charged/Salt-Bridge,4.358,11
+Ser289,SER,D,289,Polar H-Bonding,2.751,6
+His323,HIS,D,323,Aromatic,2.538,10
+Ile326,ILE,D,326,Hydrophobic,3.681,8
+Tyr327,TYR,D,327,Aromatic,3.336,12
+Leu330,LEU,D,330,Hydrophobic,3.389,8
+Val339,VAL,D,339,Hydrophobic,4.117,7
+Leu340,LEU,D,340,Hydrophobic,4.381,8
+Ile341,ILE,D,341,Hydrophobic,3.222,8
+Ser342,SER,D,342,Polar H-Bonding,4.207,6
+Met348,MET,D,348,Hydrophobic,3.465,8
+Leu353,LEU,D,353,Hydrophobic,4.0,8
+Leu356,LEU,D,356,Hydrophobic,4.633,8
+Phe360,PHE,D,360,Aromatic,3.195,11
+Phe363,PHE,D,363,Aromatic,3.586,11
+Met364,MET,D,364,Hydrophobic,3.29,8
+His449,HIS,D,449,Aromatic,2.425,10
+Leu453,LEU,D,453,Hydrophobic,3.81,8
+Ile456,ILE,D,456,Hydrophobic,3.956,8
+Leu465,LEU,D,465,Hydrophobic,3.658,8
+Leu469,LEU,D,469,Hydrophobic,3.447,8
+Tyr473,TYR,D,473,Aromatic,2.222,12

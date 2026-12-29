@@ -1,0 +1,105 @@
+{
+  "n_targets": 10,
+  "total_ligands_prepared": 11523,
+  "total_actives": 400,
+  "total_decoys": 11123,
+  "total_stage4_failed": 5,
+  "stage2_pass_count": 7,
+  "stage4_summary": [
+    {
+      "Method": "Vina",
+      "Mean_AUC": 0.637,
+      "SD_AUC": 0.087,
+      "Mean_PR": 0.079,
+      "Mean_EF1": 3.08,
+      "Mean_EF5": 2.8,
+      "Mean_BEDROC20": 0.167
+    },
+    {
+      "Method": "Vinardo",
+      "Mean_AUC": 0.666,
+      "SD_AUC": 0.101,
+      "Mean_PR": 0.12,
+      "Mean_EF1": 4.35,
+      "Mean_EF5": 3.9,
+      "Mean_BEDROC20": 0.224
+    },
+    {
+      "Method": "AD4",
+      "Mean_AUC": 0.622,
+      "SD_AUC": 0.16,
+      "Mean_PR": 0.109,
+      "Mean_EF1": 4.86,
+      "Mean_EF5": 2.95,
+      "Mean_BEDROC20": 0.185
+    },
+    {
+      "Method": "RawMean",
+      "Mean_AUC": 0.664,
+      "SD_AUC": 0.13,
+      "Mean_PR": 0.109,
+      "Mean_EF1": 4.6,
+      "Mean_EF5": 3.15,
+      "Mean_BEDROC20": 0.206
+    },
+    {
+      "Method": "RRF",
+      "Mean_AUC": 0.675,
+      "SD_AUC": 0.128,
+      "Mean_PR": 0.109,
+      "Mean_EF1": 4.35,
+      "Mean_EF5": 3.05,
+      "Mean_BEDROC20": 0.206
+    },
+    {
+      "Method": "MeanZ",
+      "Mean_AUC": 0.661,
+      "SD_AUC": 0.139,
+      "Mean_PR": 0.109,
+      "Mean_EF1": 4.35,
+      "Mean_EF5": 3.2,
+      "Mean_BEDROC20": 0.2
+    },
+    {
+      "Method": "IFP_Tanimoto",
+      "Mean_AUC": 0.677,
+      "SD_AUC": 0.09,
+      "Mean_PR": 0.115,
+      "Mean_EF1": 5.58,
+      "Mean_EF5": 4.15,
+      "Mean_BEDROC20": 0.235
+    }
+  ],
+  "ligand_only_mean_auc": {
+    "MW": 0.5658,
+    "cLogP": 0.5758,
+    "TPSA": 0.5449,
+    "HBD": 0.6097,
+    "HBA": 0.4459,
+    "Nrot": 0.5473,
+    "QED": 0.4053
+  },
+  "rrf_k_sensitivity_mean_auc": {
+    "k=1": 0.6776,
+    "k=5": 0.6774,
+    "k=10": 0.6773,
+    "k=20": 0.6768,
+    "k=60": 0.6753
+  },
+  "stage5_totals": {
+    "analyzed": 11518,
+    "hb_angle_ok": 13127,
+    "hb_dist_fb": 2082,
+    "hb_rejected": 19648,
+    "targets_act_gt_dec_tifp": 10
+  },
+  "stage6_totals": {
+    "targets": 8,
+    "mode_b_ok": 79,
+    "mode_b_failed": 1,
+    "clashes_docked_pos": 56,
+    "clashes_relieved": 56,
+    "rho_size_eint": -0.466,
+    "rho_charge_eint": 0.0392
+  }
+}

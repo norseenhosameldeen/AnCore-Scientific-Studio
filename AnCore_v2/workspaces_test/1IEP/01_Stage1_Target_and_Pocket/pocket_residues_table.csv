@@ -1,0 +1,29 @@
+residue_id,res_name,chain_id,res_seq,chemical_class,min_distance_A,heavy_atom_count
+Leu248,LEU,A,248,Hydrophobic,3.467,8
+Tyr253,TYR,A,253,Aromatic,3.573,12
+Val256,VAL,A,256,Hydrophobic,3.659,7
+Ala269,ALA,A,269,Hydrophobic,3.412,5
+Val270,VAL,A,270,Hydrophobic,3.979,7
+Lys271,LYS,A,271,Charged/Salt-Bridge,3.217,9
+Glu286,GLU,A,286,Charged/Salt-Bridge,3.003,9
+Val289,VAL,A,289,Hydrophobic,3.76,7
+Met290,MET,A,290,Hydrophobic,2.933,8
+Ile293,ILE,A,293,Hydrophobic,3.941,8
+Val299,VAL,A,299,Hydrophobic,3.087,7
+Ile313,ILE,A,313,Hydrophobic,3.585,8
+Ile314,ILE,A,314,Hydrophobic,4.966,8
+Thr315,THR,A,315,Polar H-Bonding,2.64,7
+Glu316,GLU,A,316,Charged/Salt-Bridge,4.199,9
+Phe317,PHE,A,317,Aromatic,3.143,11
+Met318,MET,A,318,Hydrophobic,3.003,8
+Gly321,GLY,A,321,Hydrophobic,3.732,4
+Asn322,ASN,A,322,Polar H-Bonding,4.857,8
+Phe359,PHE,A,359,Aromatic,4.06,11
+Ile360,ILE,A,360,Hydrophobic,2.616,8
+His361,HIS,A,361,Aromatic,3.567,10
+Arg362,ARG,A,362,Charged/Salt-Bridge,3.64,11
+Leu370,LEU,A,370,Hydrophobic,3.84,8
+Val379,VAL,A,379,Hydrophobic,4.88,7
+Ala380,ALA,A,380,Hydrophobic,3.381,5
+Asp381,ASP,A,381,Charged/Salt-Bridge,2.832,8
+Phe382,PHE,A,382,Aromatic,3.218,11

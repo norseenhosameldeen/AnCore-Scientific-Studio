@@ -1,0 +1,410 @@
+{
+  "stage": 6,
+  "version": "2.0.0",
+  "pdb_id": "1STP",
+  "mode_requested": "all",
+  "modes_run_now": [
+    "A",
+    "B",
+    "C"
+  ],
+  "status": "COMPLETED",
+  "mode_definitions": {
+    "A": {
+      "name": "Implicit-solvent restrained minimisation",
+      "dynamics": false,
+      "timescale_ps": 0.0,
+      "is_production_md": false,
+      "claim": "clash/strain relief and local-minimum interaction energy of the docked pose",
+      "not_claimed": "stability over time, free energies, or any production-MD result"
+    },
+    "B": {
+      "name": "Restrained equilibration + short implicit-solvent Langevin MD pose-stability triage",
+      "dynamics": true,
+      "is_production_md": false,
+      "claim": "short-timescale (tens of ps) pose-retention triage filter, 300 K, GBn2 implicit solvent",
+      "not_claimed": "converged sampling, residence time, binding free energy, or explicit-solvent MD"
+    },
+    "C": {
+      "name": "Explicit-solvent production-MD input export (OpenMM + GROMACS templates)",
+      "dynamics": false,
+      "is_production_md": false,
+      "production_md_executed_by_stage6": false,
+      "claim": "reproducible, runnable input bundles for 50-100 ns production runs",
+      "not_claimed": "that any production simulation has been executed or analysed by Stage 6"
+    }
+  },
+  "overclaim_guard": "Mode A/B outputs are short implicit-solvent triage; only Mode C bundles are intended for production MD, and Stage 6 never executes them.",
+  "s_relax": {
+    "formula": "S_relax[kcal/mol] = <E_int> + lambda_R*max(0, <RMSD_core> - R_tol) + lambda_P*(1 - <f_pocket>) + lambda_H*(1 - <f_polar>); last term omitted when no Stage-5 polar contact could be mapped; <E_int> = <E_complex - E_receptor - E_ligand> (MM/GBn2, no SA, no entropy); lower = better; triage score, NOT a free energy.",
+    "weights": {
+      "lambda_R_kcal_mol_per_A": 2.0,
+      "R_tol_A": 1.0,
+      "lambda_P_kcal_mol": 5.0,
+      "lambda_H_kcal_mol": 2.0
+    },
+    "units": "kcal/mol",
+    "lower_is_better": true,
+    "ranking_rule": "ascending S_relax, ties by ligand_id; tier is a label and never used for ordering",
+    "stability_tier_rules": "STABLE: core_mean<=2.0 A & core_end<=2.5 A & f_pocket>=0.75 | UNSTABLE: core_mean>3.5 A or f_pocket<0.40 | else METASTABLE (label only; never used for ranking)",
+    "rmsd_definition": "heavy-atom RMSD to docked pose after Kabsch alignment on receptor backbone N/CA/C; reported for full ligand, pharmacophoric core (ring-system atoms; all atoms if acyclic) and flexible tail separately",
+    "pocket_retention": "residue-level: heavy atoms <= 4.5 A at t0, retained if <= 5.0 A",
+    "polar_retention": "Stage-5 HBond/SaltBridge, d_now <= max(3.85, d0 + 0.65) A; independent of RMSD"
+  },
+  "label_leakage_audit": {
+    "role_used_in_physics_or_score": false,
+    "fields_passed_to_physics": [
+      "ligand_id",
+      "name",
+      "consensus_rank",
+      "score_vina",
+      "score_vinardo",
+      "score_ad4",
+      "rrf_score",
+      "top_pose_pdbqt",
+      "docked_pose_sdf",
+      "docked_complex_pdb"
+    ],
+    "stage5_columns_read": [
+      "ligand_id",
+      "interaction_type",
+      "receptor_residue",
+      "receptor_atom",
+      "ligand_atom",
+      "distance_A"
+    ],
+    "role_first_read_in": [
+      "posthoc_role_report()",
+      "summary CSV column role_posthoc"
+    ],
+    "runtime_guard": "assert_no_labels() on every ligand record and every frame dict",
+    "hardcoded_ligand_special_cases": "none (v1.2 steroid_lock removed)"
+  },
+  "posthoc_report": {
+    "A": {
+      "posthoc_only": true,
+      "n_ranked": 2,
+      "n_active": 2,
+      "n_decoy": 0,
+      "roles_in_rank_order": [
+        {
+          "rank": 1,
+          "ligand_id": "STP_ACT_01",
+          "role": "ACTIVE"
+        },
+        {
+          "rank": 2,
+          "ligand_id": "STP_ACT_02",
+          "role": "ACTIVE"
+        }
+      ],
+      "auc_s_relax_actives_better": null,
+      "auc_note": "not computable (need >=1 active and >=1 decoy among ranked ligands)"
+    },
+    "B": {
+      "posthoc_only": true,
+      "n_ranked": 2,
+      "n_active": 2,
+      "n_decoy": 0,
+      "roles_in_rank_order": [
+        {
+          "rank": 1,
+          "ligand_id": "STP_ACT_01",
+          "role": "ACTIVE"
+        },
+        {
+          "rank": 2,
+          "ligand_id": "STP_ACT_02",
+          "role": "ACTIVE"
+        }
+      ],
+      "auc_s_relax_actives_better": null,
+      "auc_note": "not computable (need >=1 active and >=1 decoy among ranked ligands)"
+    }
+  },
+  "inputs": {
+    "stage1_receptor": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/01_Stage1_Target_and_Pocket/receptor_prepared_pH74_minimized.pdb",
+    "stage4_top_n": 2,
+    "stage4_scored_available": 10,
+    "ligands_selected": [
+      {
+        "ligand_id": "STP_ACT_01",
+        "name": "D-Biotin (STP_ACT_01)",
+        "stage4_consensus_rank": 1,
+        "pose_sdf": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/04_Stage4_Consensus_Docking/docked_poses_sdf/STP_ACT_01_docked.sdf"
+      },
+      {
+        "ligand_id": "STP_ACT_02",
+        "name": "Desthiobiotin (STP_ACT_02)",
+        "stage4_consensus_rank": 2,
+        "pose_sdf": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/04_Stage4_Consensus_Docking/docked_poses_sdf/STP_ACT_02_docked.sdf"
+      }
+    ],
+    "skipped_scoring_failed": [],
+    "stage5_contacts_csv": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/05_Stage5_Interaction_Fingerprints/interaction_contacts.csv"
+  },
+  "receptor_preparation": {
+    "source_pdb": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/01_Stage1_Target_and_Pocket/receptor_prepared_pH74_minimized.pdb",
+    "hetatm_records_dropped": 15,
+    "stage1_hydrogens_dropped": 3368,
+    "missing_heavy_atoms_added": 0,
+    "hydrogens_rebuilt_by": "openmm.Modeller.addHydrogens(pH=7.4)",
+    "n_atoms": 6976,
+    "n_residues": 484,
+    "note": "Stage-1 metals/waters (HETATM) are not carried into Stage 6 MD; counts logged above."
+  },
+  "per_ligand_status": {
+    "STP_ACT_01": {
+      "status": "OK",
+      "error": null,
+      "param": {
+        "ligand_ff_requested": "auto",
+        "charge_method_requested": "am1bcc",
+        "charge_fallback_policy": "gasteiger",
+        "attempts": [],
+        "fallback_used": false,
+        "net_charge": -1,
+        "charge_method_used": "am1bcc",
+        "ligand_ff_used": "GAFF-2.11",
+        "param_status": "OK"
+      }
+    },
+    "STP_ACT_02": {
+      "status": "OK",
+      "error": null,
+      "param": {
+        "ligand_ff_requested": "auto",
+        "charge_method_requested": "am1bcc",
+        "charge_fallback_policy": "gasteiger",
+        "attempts": [],
+        "fallback_used": false,
+        "net_charge": -1,
+        "charge_method_used": "am1bcc",
+        "ligand_ff_used": "GAFF-2.11",
+        "param_status": "OK"
+      }
+    }
+  },
+  "versions": {
+    "openmm": "8.5.2",
+    "openmmforcefields": "0.16.0",
+    "openff.toolkit": "0.19.1",
+    "rdkit": "2025.03.6",
+    "pdbfixer": "unknown"
+  },
+  "modes": {
+    "A": {
+      "name": "Implicit-solvent restrained minimisation",
+      "dynamics": false,
+      "timescale_ps": 0.0,
+      "is_production_md": false,
+      "claim": "clash/strain relief and local-minimum interaction energy of the docked pose",
+      "not_claimed": "stability over time, free energies, or any production-MD result",
+      "protein_force_field": "amber14-all.xml",
+      "solvent_model": "implicit GBn2 (implicit/gbn2.xml), eps_solvent 78.5",
+      "temperature_K": 300.0,
+      "timestep_fs": 2.0,
+      "constraints": "HBonds",
+      "integrator": "LangevinMiddleIntegrator, friction 1/ps",
+      "seed": 42,
+      "ligand_ff_requested": "auto",
+      "charge_method_requested": "am1bcc",
+      "charge_fallback_policy": "gasteiger",
+      "min_max_iter": 500,
+      "ranking": [
+        {
+          "rank_s_relax": 1,
+          "ligand_id": "STP_ACT_01",
+          "s_relax_kcal_mol": -53.14326836753098,
+          "e_int_mean_kcal_mol": -53.14326836753098,
+          "rmsd_core_mean_A": 0.2262982842163981,
+          "pocket_contact_retention": 1.0
+        },
+        {
+          "rank_s_relax": 2,
+          "ligand_id": "STP_ACT_02",
+          "s_relax_kcal_mol": -41.87557136435162,
+          "e_int_mean_kcal_mol": -41.87557136435162,
+          "rmsd_core_mean_A": 0.40638373467360156,
+          "pocket_contact_retention": 1.0
+        }
+      ],
+      "failed": []
+    },
+    "B": {
+      "name": "Restrained equilibration + short implicit-solvent Langevin MD pose-stability triage",
+      "dynamics": true,
+      "is_production_md": false,
+      "claim": "short-timescale (tens of ps) pose-retention triage filter, 300 K, GBn2 implicit solvent",
+      "not_claimed": "converged sampling, residence time, binding free energy, or explicit-solvent MD",
+      "protein_force_field": "amber14-all.xml",
+      "solvent_model": "implicit GBn2 (implicit/gbn2.xml), eps_solvent 78.5",
+      "temperature_K": 300.0,
+      "timestep_fs": 2.0,
+      "constraints": "HBonds",
+      "integrator": "LangevinMiddleIntegrator, friction 1/ps",
+      "seed": 42,
+      "ligand_ff_requested": "auto",
+      "charge_method_requested": "am1bcc",
+      "charge_fallback_policy": "gasteiger",
+      "min_max_iter": 500,
+      "equil_ps_requested": 2.0,
+      "production_ps_requested": 5.0,
+      "report_interval_ps": 1.0,
+      "equil_protocol": "5 stages 60->300 K, receptor backbone (N,CA,C) k=5 kcal/mol/A^2, ligand heavy atoms k=5 kcal/mol/A^2",
+      "production_protocol": "300 K Langevin, ligand RELEASED (k=0), receptor backbone k=5 kcal/mol/A^2, no bias",
+      "timescale_note": "production = 5 ps (0.005 ns): triage filter, NOT production MD",
+      "time_axis_unit": "ps",
+      "dt_ps": 0.002,
+      "ranking": [
+        {
+          "rank_s_relax": 1,
+          "ligand_id": "STP_ACT_01",
+          "s_relax_kcal_mol": -45.32635439504506,
+          "e_int_mean_kcal_mol": -45.32635439504506,
+          "rmsd_full_mean_A": 0.5893785652693675,
+          "rmsd_core_mean_A": 0.3105809816531372,
+          "rmsd_tail_mean_A": 0.767258112617087,
+          "pocket_contact_retention": 1.0,
+          "polar_contact_retention": null,
+          "term_rmsd_kcal_mol": 0.0,
+          "term_pocket_kcal_mol": 0.0,
+          "term_polar_kcal_mol": 0.0,
+          "stability_tier": "STABLE"
+        },
+        {
+          "rank_s_relax": 2,
+          "ligand_id": "STP_ACT_02",
+          "s_relax_kcal_mol": -42.27292739300526,
+          "e_int_mean_kcal_mol": -42.27292739300526,
+          "rmsd_full_mean_A": 0.7857293012097406,
+          "rmsd_core_mean_A": 0.5253943481346726,
+          "rmsd_tail_mean_A": 0.8820705886853555,
+          "pocket_contact_retention": 1.0,
+          "polar_contact_retention": null,
+          "term_rmsd_kcal_mol": 0.0,
+          "term_pocket_kcal_mol": 0.0,
+          "term_polar_kcal_mol": 0.0,
+          "stability_tier": "STABLE"
+        }
+      ],
+      "failed": []
+    },
+    "C": {
+      "name": "Explicit-solvent production-MD input export (OpenMM + GROMACS templates)",
+      "dynamics": false,
+      "is_production_md": false,
+      "production_md_executed_by_stage6": false,
+      "claim": "reproducible, runnable input bundles for 50-100 ns production runs",
+      "not_claimed": "that any production simulation has been executed or analysed by Stage 6",
+      "selection_source": "mode_B_S_relax_rank",
+      "top_n": 2,
+      "production_ns": 50.0,
+      "timestep_fs": 2.0,
+      "export_dir": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/06_Stage6_MD_Triage/production_export",
+      "bundles": [
+        {
+          "ligand_id": "STP_ACT_01",
+          "status": "EXPORTED",
+          "production_md_executed": false,
+          "param": {
+            "ligand_ff_requested": "auto",
+            "charge_method_requested": "am1bcc",
+            "charge_fallback_policy": "gasteiger",
+            "attempts": [],
+            "fallback_used": false,
+            "net_charge": -1,
+            "charge_method_used": "am1bcc",
+            "ligand_ff_used": "GAFF-2.11",
+            "param_status": "OK"
+          },
+          "force_field": {
+            "protein": "amber14-all.xml",
+            "water": "amber14/tip3p.xml (TIP3P)",
+            "ions": "Na+/Cl- 0.15 M, neutralised",
+            "ligand": "GAFF-2.11",
+            "charges": "am1bcc"
+          },
+          "box": "padding 1.0 nm (Modeller.addSolvent)",
+          "nonbonded": "PME, 1.0 nm cutoff, HBond constraints, rigid water",
+          "ensemble": "NPT 300 K / 1 bar (MonteCarloBarostat, 25 steps)",
+          "timestep_fs": 2.0,
+          "production_ns": 50.0,
+          "production_steps": 25000000,
+          "n_atoms_solute": 7007,
+          "n_atoms_total": 44881,
+          "files": [
+            "complex_solvated.pdb",
+            "complex_start_docked.pdb",
+            "gromacs_templates/em.mdp",
+            "gromacs_templates/md_production.mdp",
+            "gromacs_templates/npt.mdp",
+            "gromacs_templates/nvt.mdp",
+            "gromacs_templates/run_production_gromacs.sh",
+            "ligand.sdf",
+            "production_bundle_manifest.json",
+            "run_production_openmm.py",
+            "system.xml"
+          ],
+          "gromacs": "TEMPLATE_ONLY: .mdp + driver script written; topology/ligand .itp must be generated (acpype / openff-interchange). No fabricated GAFF .itp is written.",
+          "parameterization_clarity": "Mode B used amber14 + implicit GBn2 (no water atoms); Mode C uses amber14 + explicit TIP3P (PME). Mode B numbers are NOT Mode C results."
+        },
+        {
+          "ligand_id": "STP_ACT_02",
+          "status": "EXPORTED",
+          "production_md_executed": false,
+          "param": {
+            "ligand_ff_requested": "auto",
+            "charge_method_requested": "am1bcc",
+            "charge_fallback_policy": "gasteiger",
+            "attempts": [],
+            "fallback_used": false,
+            "net_charge": -1,
+            "charge_method_used": "am1bcc",
+            "ligand_ff_used": "GAFF-2.11",
+            "param_status": "OK"
+          },
+          "force_field": {
+            "protein": "amber14-all.xml",
+            "water": "amber14/tip3p.xml (TIP3P)",
+            "ions": "Na+/Cl- 0.15 M, neutralised",
+            "ligand": "GAFF-2.11",
+            "charges": "am1bcc"
+          },
+          "box": "padding 1.0 nm (Modeller.addSolvent)",
+          "nonbonded": "PME, 1.0 nm cutoff, HBond constraints, rigid water",
+          "ensemble": "NPT 300 K / 1 bar (MonteCarloBarostat, 25 steps)",
+          "timestep_fs": 2.0,
+          "production_ns": 50.0,
+          "production_steps": 25000000,
+          "n_atoms_solute": 7008,
+          "n_atoms_total": 44882,
+          "files": [
+            "complex_solvated.pdb",
+            "complex_start_docked.pdb",
+            "gromacs_templates/em.mdp",
+            "gromacs_templates/md_production.mdp",
+            "gromacs_templates/npt.mdp",
+            "gromacs_templates/nvt.mdp",
+            "gromacs_templates/run_production_gromacs.sh",
+            "ligand.sdf",
+            "production_bundle_manifest.json",
+            "run_production_openmm.py",
+            "system.xml"
+          ],
+          "gromacs": "TEMPLATE_ONLY: .mdp + driver script written; topology/ligand .itp must be generated (acpype / openff-interchange). No fabricated GAFF .itp is written.",
+          "parameterization_clarity": "Mode B used amber14 + implicit GBn2 (no water atoms); Mode C uses amber14 + explicit TIP3P (PME). Mode B numbers are NOT Mode C results."
+        }
+      ],
+      "ligand_ff_requested": "auto",
+      "production_md_executed": false
+    }
+  },
+  "runtime_seconds": 760.668054819107,
+  "files": {
+    "summary_csv": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/06_Stage6_MD_Triage/stage6_triage_summary.csv",
+    "trajectories_dir": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/06_Stage6_MD_Triage/trajectories",
+    "relaxed_complexes_dir": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/06_Stage6_MD_Triage/relaxed_complexes",
+    "production_export_dir": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1STP/06_Stage6_MD_Triage/production_export"
+  }
+}

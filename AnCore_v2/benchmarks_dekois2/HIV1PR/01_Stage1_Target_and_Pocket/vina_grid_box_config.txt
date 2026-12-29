@@ -1,0 +1,8 @@
+receptor = receptor_prepared.pdbqt
+center_x = 16.750
+center_y = 23.353
+center_z = 17.610
+size_x = 17.3
+size_y = 18.7
+size_z = 16.5
+exhaustiveness = 8

@@ -1,0 +1,10 @@
+{
+  "stage": 2,
+  "version": "2.0.0",
+  "status": "SKIPPED_APO",
+  "pdb_id": "1IEP_APO_BOX",
+  "reason": "Stage 1 reports is_apo == True (no co-crystal ligand); redocking gate not applicable.",
+  "gate_passed": null,
+  "verdict": "SKIPPED (apo)",
+  "validated_box": null
+}

@@ -1,0 +1,20 @@
+residue_id,res_name,chain_id,res_seq,chemical_class,min_distance_A,heavy_atom_count
+Tyr612,TYR,A,612,Aromatic,3.489,12
+His613,HIS,A,613,Aromatic,4.06,10
+Leu725,LEU,A,725,Hydrophobic,4.008,8
+Leu765,LEU,A,765,Hydrophobic,3.926,8
+Ala767,ALA,A,767,Hydrophobic,3.618,5
+Ile768,ILE,A,768,Hydrophobic,3.866,8
+Gln775,GLN,A,775,Polar H-Bonding,4.273,9
+Ile778,ILE,A,778,Hydrophobic,4.755,8
+Ala779,ALA,A,779,Hydrophobic,3.71,5
+Val782,VAL,A,782,Hydrophobic,3.872,7
+Ala783,ALA,A,783,Hydrophobic,3.914,5
+Phe786,PHE,A,786,Aromatic,3.683,11
+Leu804,LEU,A,804,Hydrophobic,3.583,8
+Ile813,ILE,A,813,Hydrophobic,4.047,8
+Met816,MET,A,816,Hydrophobic,3.872,8
+Gln817,GLN,A,817,Polar H-Bonding,2.595,9
+Gly819,GLY,A,819,Hydrophobic,4.88,4
+Phe820,PHE,A,820,Aromatic,3.143,11
+Ile824,ILE,A,824,Hydrophobic,4.164,8

@@ -1,0 +1,154 @@
+{
+  "stage": 2,
+  "version": "2.0.0",
+  "status": "COMPLETED",
+  "pdb_id": "PPARG",
+  "cocrystal_ligand_id": "LIG",
+  "ligand_pdbqt_compiler": "OpenBabel Flexible Torsion Tree",
+  "rmsd_threshold_A": 2.0,
+  "rmsd": {
+    "rmsd_algorithm": "element_partitioned_hungarian_FALLBACK (not graph-aware)",
+    "mode": "hungarian_fallback",
+    "superposition": "none (docking-frame RMSD)",
+    "reference_graph": "pdb_graph_element_order_mismatch",
+    "n_graph_automorphisms": null,
+    "atom_ordering_used": null,
+    "atom_ordering_validation": [],
+    "fallback_reason": "reference_graph_failed:pdb_graph_element_order_mismatch",
+    "hungarian_fallback_used": true
+  },
+  "gate_basis": "Phase B Top-1 (lowest score_vina after 3D dedup) pose only; Phase A excluded",
+  "ranking": "ascending score_vina only (RMSD not used for ranking)",
+  "deduplication": "pairwise 3D heavy-atom RMSD < 0.35 A",
+  "phase_a_local_diagnostic": {
+    "role": "local scoring-compatibility diagnostic (excluded from gate and pass rate)",
+    "method": "Vina local_only / optimize() from crystallographic coordinates",
+    "box_size_A": [
+      15.8,
+      15.9,
+      19.8
+    ],
+    "score_vina": -10.37,
+    "rmsd_A": 0.307,
+    "crystal_compatible_le_threshold": true,
+    "pose_file": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PPARG/02_Stage2_Redocking_Gate/phaseA_bfgs_local.pdbqt"
+  },
+  "phase_b_independent": {
+    "tag": "focused",
+    "box_size_A": [
+      15.8,
+      15.9,
+      19.8
+    ],
+    "exhaustiveness": 16,
+    "seed": 42,
+    "n_raw_poses": 9,
+    "n_poses_after_dedup": 5,
+    "top1_score_vina": -13.11,
+    "top1_rmsd_A": 2.683,
+    "top1_pass": false,
+    "poses": [
+      {
+        "rank": 1,
+        "score_vina": -13.11,
+        "rmsd_A": 2.683
+      },
+      {
+        "rank": 2,
+        "score_vina": -12.85,
+        "rmsd_A": 2.301
+      },
+      {
+        "rank": 3,
+        "score_vina": -12.08,
+        "rmsd_A": 3.354
+      },
+      {
+        "rank": 4,
+        "score_vina": -11.89,
+        "rmsd_A": 1.47
+      },
+      {
+        "rank": 5,
+        "score_vina": -11.67,
+        "rmsd_A": 3.896
+      }
+    ],
+    "pdbqt_file": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PPARG/02_Stage2_Redocking_Gate/phaseB_focused.pdbqt"
+  },
+  "control_stage1_box": {
+    "tag": "stage1_box_control",
+    "box_size_A": [
+      17.8,
+      17.9,
+      21.8
+    ],
+    "exhaustiveness": 8,
+    "seed": 42,
+    "n_raw_poses": 9,
+    "n_poses_after_dedup": 5,
+    "top1_score_vina": -13.09,
+    "top1_rmsd_A": 2.688,
+    "top1_pass": false,
+    "poses": [
+      {
+        "rank": 1,
+        "score_vina": -13.09,
+        "rmsd_A": 2.688
+      },
+      {
+        "rank": 2,
+        "score_vina": -12.86,
+        "rmsd_A": 2.211
+      },
+      {
+        "rank": 3,
+        "score_vina": -12.12,
+        "rmsd_A": 1.824
+      },
+      {
+        "rank": 4,
+        "score_vina": -12.11,
+        "rmsd_A": 3.278
+      },
+      {
+        "rank": 5,
+        "score_vina": -11.72,
+        "rmsd_A": 4.494
+      }
+    ],
+    "pdbqt_file": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PPARG/02_Stage2_Redocking_Gate/phaseB_stage1_box_control.pdbqt",
+    "note": "Stage 1 discovery box, same seed, exhaustiveness 8; not used for the gate"
+  },
+  "gate_passed": false,
+  "verdict": "FAIL (> 2.00 A)",
+  "validated_box": null,
+  "stage1_box": {
+    "center_x": 12.347,
+    "center_y": -7.637,
+    "center_z": 7.884,
+    "size_x": 17.8,
+    "size_y": 17.9,
+    "size_z": 21.8,
+    "padding_A": 4.0,
+    "volume_A3": 6961.2
+  },
+  "focused_box_size_A": [
+    15.8,
+    15.9,
+    19.8
+  ],
+  "focused_box_volume_A3": 4974.2,
+  "top_rmsd_A": 2.683,
+  "score_vina": -13.11,
+  "score_vinardo": -10.29,
+  "naive_unfocused_rmsd_A": 2.688,
+  "naive_unfocused_score_vina": -13.09,
+  "factorial": null,
+  "files": {
+    "cocrystal_input_pdbqt": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PPARG/02_Stage2_Redocking_Gate/LIG_cocrystal_input.pdbqt",
+    "redocked_modes_pdbqt": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PPARG/02_Stage2_Redocking_Gate/redocked_modes_phaseB_top5.pdbqt",
+    "superposition_complex_pdb": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PPARG/02_Stage2_Redocking_Gate/redock_superposition_complex.pdb",
+    "validation_metrics_csv": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PPARG/02_Stage2_Redocking_Gate/redock_validation_metrics.csv"
+  }
+}

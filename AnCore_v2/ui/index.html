@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnCore Scientific Studio v2.0.0</title>
+  <script src="3Dmol-min.js" onerror="var s=document.createElement('script');s.src='https://3Dmol.org/build/3Dmol-min.js';document.head.appendChild(s);"></script>
+  <style>
+    /* ====================== SEMANTIC THEME TOKENS ====================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", "Menlo", monospace;
+    }
+    [data-theme="dark"] {
+      --bg-0: #070a12; --bg-1: #0c1220; --bg-2: #121b2e; --bg-3: #19253f; --bg-header: #090e1a;
+      --bg-input: #070b14; --bg-seg: #05080f;
+      --border: #1e2d48; --border-soft: rgba(148,163,184,0.14); --border-hi: #365082;
+      --text-0: #f8fafc; --text-1: #cbd5e1; --text-2: #64748b;
+      --emerald: #10b981; --sky: #0ea5e9; --amber: #f59e0b; --rose: #ef4444; --violet: #a855f7;
+      --accent-txt: #38bdf8;
+      --ok-fg: #34d399; --ok-bg: rgba(16,185,129,0.16); --ok-bd: rgba(16,185,129,0.45);
+      --warn-fg: #fbbf24; --warn-bg: rgba(245,158,11,0.15); --warn-bd: rgba(245,158,11,0.45);
+      --bad-fg: #f87171; --bad-bg: rgba(239,68,68,0.15); --bad-bd: rgba(239,68,68,0.5);
+      --info-fg: #38bdf8; --info-bg: rgba(14,165,233,0.15); --info-bd: rgba(14,165,233,0.45);
+      --vio-fg: #c084fc; --vio-bg: rgba(168,85,247,0.15); --vio-bd: rgba(168,85,247,0.45);
+      --mute-fg: #94a3b8; --mute-bg: rgba(100,116,139,0.16); --mute-bd: rgba(100,116,139,0.4);
+      --scroll: #263859; --scroll-hi: #3b5585; --shadow: 0 10px 30px rgba(0,0,0,0.40);
+      --launch-bg: radial-gradient(circle at 18% 18%, rgba(14,165,233,0.12) 0%, transparent 42%), radial-gradient(circle at 82% 80%, rgba(16,185,129,0.10) 0%, transparent 45%), linear-gradient(180deg,#060a12 0%,#0a101d 100%);
+      --card: rgba(18,27,46,0.88); --sect: rgba(9,14,26,0.68);
+      --log-bg: #060910; --viewport-dark: #0b1220;
+      --tut-bg: linear-gradient(90deg, rgba(14,165,233,0.16) 0%, rgba(16,185,129,0.13) 100%);
+    }
+    [data-theme="light"] {
+      --bg-0: #F1F5F9; --bg-1: #F8FAFC; --bg-2: #FFFFFF; --bg-3: #EEF2F7; --bg-header: #FFFFFF;
+      --bg-input: #FFFFFF; --bg-seg: #F1F5F9;
+      --border: #E2E8F0; --border-soft: #E2E8F0; --border-hi: #94A3B8;
+      --text-0: #0F172A; --text-1: #334155; --text-2: #64748B;
+      --emerald: #059669; --sky: #0284c7; --amber: #d97706; --rose: #dc2626; --violet: #7c3aed;
+      --accent-txt: #0369a1;
+      --ok-fg: #065f46; --ok-bg: #d1fae5; --ok-bd: #6ee7b7;
+      --warn-fg: #92400e; --warn-bg: #fef3c7; --warn-bd: #fcd34d;
+      --bad-fg: #991b1b; --bad-bg: #fee2e2; --bad-bd: #fca5a5;
+      --info-fg: #075985; --info-bg: #e0f2fe; --info-bd: #7dd3fc;
+      --vio-fg: #5b21b6; --vio-bg: #ede9fe; --vio-bd: #c4b5fd;
+      --mute-fg: #475569; --mute-bg: #f1f5f9; --mute-bd: #cbd5e1;
+      --scroll: #CBD5E1; --scroll-hi: #94A3B8; --shadow: 0 8px 24px rgba(15,23,42,0.12);
+      --launch-bg: radial-gradient(circle at 18% 12%, rgba(2,132,199,0.08) 0%, transparent 45%), radial-gradient(circle at 82% 85%, rgba(5,150,105,0.07) 0%, transparent 45%), linear-gradient(180deg,#F8FAFC 0%,#FFFFFF 100%);
+      --card: #FFFFFF; --sect: #F8FAFC;
+      --log-bg: #FFFFFF; --viewport-dark: #0b1220;
+      --tut-bg: linear-gradient(90deg, #e0f2fe 0%, #d1fae5 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100vh; overflow: hidden;
+      background: var(--bg-0); color: var(--text-0);
+      font-family: var(--font-sans); font-size: 12.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scroll-hi); }
+    button, select, input { font-family: inherit; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+
+    /* ====================== BADGES / BUTTONS / INPUTS ====================== */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px;
+      border-radius: 99px; font-size: 10px; font-weight: 700; letter-spacing: .3px;
+      border: 1px solid var(--mute-bd); background: var(--mute-bg); color: var(--mute-fg);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .badge.ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-bd); }
+    .badge.warn { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-bd); }
+    .badge.bad { color: var(--bad-fg); background: var(--bad-bg); border-color: var(--bad-bd); }
+    .badge.info { color: var(--info-fg); background: var(--info-bg); border-color: var(--info-bd); }
+    .badge.vio { color: var(--vio-fg); background: var(--vio-bg); border-color: var(--vio-bd); }
+    .btn {
+      background: var(--bg-2); color: var(--text-1); border: 1px solid var(--border);
+      height: 28px; padding: 0 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all .14s ease; white-space: nowrap; flex-shrink: 0;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-3); color: var(--text-0); border-color: var(--border-hi); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.active-toggle { background: var(--info-bg); border-color: var(--info-bd); color: var(--info-fg); }
+    .btn.active-emerald { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+    .btn.active-amber { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
+    .btn-primary { background: linear-gradient(135deg,#059669 0%,#0284c7 100%); border-color: #10b981; color: #fff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); color: #fff; background: linear-gradient(135deg,#059669 0%,#0284c7 100%); }
+    .btn-danger { color: var(--bad-fg); border-color: var(--bad-bd); background: var(--bad-bg); }
+    .btn-sm { height: 24px; padding: 0 8px; font-size: 11px; }
+    .seg {
+      display: inline-flex; background: var(--bg-seg); border: 1px solid var(--border);
+      border-radius: 7px; padding: 2px; gap: 2px; flex-shrink: 0;
+    }
+    .seg button {
+      background: transparent; border: 1px solid transparent; color: var(--text-2);
+      padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .seg button:hover { color: var(--text-0); }
+    .seg button.active { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+    .text-input, .select-input {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-0);
+      padding: 6px 9px; border-radius: 6px; font-family: var(--font-mono); font-size: 12px;
+      outline: none; min-width: 0;
+    }
+    .text-input:focus, .select-input:focus { border-color: var(--sky); }
+    .select-input { font-family: var(--font-sans); height: 28px; padding: 0 8px; }
+    label.chk { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--text-1); cursor: pointer; }
+    label.fld {
+      display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .4px; color: var(--text-2); min-width: 0;
+    }
+
+    /* ====================== APP SHELL (FIX 1: ZERO CLIPPING) ====================== */
+    #app {
+      height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .topbar {
+      height: 48px; flex-shrink: 0; background: var(--bg-header); border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center;
+      padding: 0 14px; z-index: 40; gap: 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; justify-self: end; }
+    .brand-btn {
+      display: inline-flex; align-items: center; gap: 8px; background: transparent;
+      border: 1px solid transparent; border-radius: 8px; padding: 3px 7px 3px 3px;
+      cursor: pointer; color: var(--text-0); transition: all .14s ease; flex-shrink: 0;
+    }
+    .brand-btn:hover { background: var(--bg-2); border-color: var(--border); }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+      border: 1px solid #38bdf8; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 11px; color: #38bdf8; flex-shrink: 0;
+    }
+    .app-title { font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .app-title small { color: var(--text-2); font-weight: 600; margin-left: 4px; }
+    #wsSelect { max-width: 240px; }
+    .env-pill { cursor: pointer; height: 26px; padding: 0 10px; font-size: 10.5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); display: inline-block; flex-shrink: 0; }
+    .dot.run { background: var(--emerald); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+
+    #main {
+      flex: 1; min-height: 0; overflow: hidden; position: relative; display: flex;
+    }
+    #workbench {
+      flex: 1; min-height: 0; min-width: 0; height: 100%; overflow: hidden; display: flex;
+    }
+    .left-dock {
+      width: 278px; min-width: 278px; height: 100%; min-height: 0;
+      background: var(--bg-1); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden; transition: margin-left .22s ease;
+    }
+    .left-dock.collapsed { margin-left: -278px; }
+    .right-dock {
+      width: 364px; min-width: 364px; height: 100%; min-height: 0;
+      background: var(--bg-1); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden; transition: margin-right .22s ease;
+    }
+    .right-dock.collapsed { margin-right: -364px; }
+    .dock-header {
+      height: 34px; padding: 0 12px; background: var(--bg-header); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700;
+      letter-spacing: .5px; text-transform: uppercase; color: var(--text-1); flex-shrink: 0; gap: 8px;
+    }
+    .dock-scroll {
+      flex: 1; min-height: 0; height: 100%; overflow-y: auto; overflow-x: hidden;
+      padding: 10px 10px 28px 10px; display: flex; flex-direction: column; gap: 8px;
+      scrollbar-width: thin; scrollbar-color: var(--scroll) transparent;
+    }
+    .center {
+      flex: 1; min-width: 0; min-height: 0; height: 100%; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+
+    /* ---- stage cards (collision-free) ---- */
+    .stage-card {
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
+      min-width: 0; overflow: hidden; flex-shrink: 0; transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .stage-card.tut-active { border-color: var(--sky); box-shadow: 0 0 0 2px var(--info-bg); }
+    .sc-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sc-num { font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--accent-txt); flex-shrink: 0; }
+    .sc-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 12px; }
+    .sc-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--text-2); font-family: var(--font-mono); }
+    .sc-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .kv { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; font-size: 11px; }
+    .kv .k { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+    .kv .v { flex: 0 1 auto; max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-weight: 600; color: var(--text-0); text-align: right; }
+    .sc-note { font-size: 10.5px; line-height: 1.45; color: var(--text-2); }
+    .sc-note.warn { color: var(--warn-fg); background: var(--warn-bg); border: 1px solid var(--warn-bd); border-radius: 6px; padding: 5px 7px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    /* ---- interactive tutorial banner ---- */
+    #tutorialBanner {
+      flex-shrink: 0; background: var(--tut-bg); border-bottom: 1px solid var(--info-bd);
+      padding: 9px 14px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .tut-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tut-title { font-size: 12.5px; font-weight: 700; color: var(--text-0); }
+    .tut-body { font-size: 11.5px; color: var(--text-1); line-height: 1.48; }
+    .tut-foot { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+    .tut-dots { display: flex; gap: 5px; align-items: center; }
+    .tut-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--border-hi); cursor: pointer; transition: all .15s ease; }
+    .tut-dot.active { width: 22px; background: var(--sky); }
+    .tut-dot.done { background: var(--emerald); }
+
+    /* ---- viewport (FIX 2: CLEAN TOOLBAR) ---- */
+    .viewport-bar {
+      min-height: 38px; flex-shrink: 0; display: flex; align-items: center; gap: 5px;
+      padding: 4px 10px; background: var(--bg-header); border-bottom: 1px solid var(--border);
+      position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    }
+    .viewport-bar::-webkit-scrollbar { display: none; }
+    .viewport-bar .sp { flex: 1; min-width: 6px; }
+    .vsep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; flex-shrink: 0; }
+    #viewerWrap {
+      position: relative; flex: 1; min-height: 240px; overflow: hidden; background: var(--viewport-dark);
+    }
+    #viewerWrap.canvas-white { background: #ffffff; }
+    #viewer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+    .hud {
+      position: absolute; left: 12px; top: 10px; pointer-events: none; font-size: 11px; line-height: 1.5;
+      color: #cbd5e1; text-shadow: 0 1px 2px rgba(0,0,0,.6); z-index: 3; font-family: var(--font-mono);
+    }
+    .hud b { color: #f8fafc; font-size: 12.5px; }
+    #viewerWrap.canvas-white .hud { color: #334155; text-shadow: none; }
+    #viewerWrap.canvas-white .hud b { color: #0f172a; }
+    .hud-sub { font-size: 10px; opacity: .88; margin-top: 2px; }
+    .viewer-msg {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 30px; color: #94a3b8; z-index: 2; font-size: 12.5px;
+      line-height: 1.6; pointer-events: none;
+    }
+    #viewerWrap.canvas-white .viewer-msg { color: #475569; }
+
+    /* ---- project table (FIX 1: 36% CAP + COLLAPSE) ---- */
+    .table-panel {
+      flex-shrink: 0; height: 36%; min-height: 180px; background: var(--bg-1);
+      border-top: 1px solid var(--border); display: flex; flex-direction: column;
+      overflow: hidden; transition: height .2s ease, min-height .2s ease;
+    }
+    .table-panel.collapsed { height: 38px; min-height: 38px; }
+    .table-panel.collapsed .table-scroll { display: none; }
+    .table-bar {
+      height: 38px; flex-shrink: 0; display: flex; align-items: center; gap: 7px;
+      padding: 0 10px; background: var(--bg-header); border-bottom: 1px solid var(--border);
+      min-width: 0; overflow-x: auto; scrollbar-width: none;
+    }
+    .table-bar::-webkit-scrollbar { display: none; }
+    .table-bar .ttl { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--text-1); white-space: nowrap; }
+    .table-bar .sp { flex: 1; min-width: 4px; }
+    .search { width: 175px; flex-shrink: 0; height: 26px; padding: 3px 8px; }
+    .table-scroll { flex: 1; min-height: 0; overflow: auto; }
+    table.ptable { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+    .ptable th {
+      position: sticky; top: 0; background: var(--bg-2); z-index: 1; text-align: right;
+      padding: 6px 9px; font-size: 10px; letter-spacing: .4px; color: var(--text-2);
+      border-bottom: 1px solid var(--border); cursor: pointer; white-space: nowrap; user-select: none;
+    }
+    .ptable th:hover { color: var(--text-0); }
+    .ptable th.l, .ptable td.l { text-align: left; }
+    .ptable td { padding: 4px 9px; text-align: right; border-bottom: 1px solid var(--border-soft); font-family: var(--font-mono); white-space: nowrap; }
+    .ptable tbody tr { cursor: pointer; }
+    .ptable tbody tr:hover { background: var(--bg-3); }
+    .ptable tbody tr.sel { background: var(--info-bg); }
+    .table-empty { padding: 26px; text-align: center; color: var(--text-2); }
+    .pager { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-2); flex-shrink: 0; }
+
+    /* ---- right inspector ---- */
+    .sect {
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; flex-shrink: 0;
+    }
+    .sect-title {
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+      color: var(--accent-txt); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .score-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+    .score-cell { background: var(--bg-1); border: 1px solid var(--border-soft); border-radius: 6px; padding: 5px 7px; min-width: 0; }
+    .score-cell .l { font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: var(--text-2); letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .score-cell .n { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+    #pharmCanvas { width: 100%; aspect-ratio: 1/1; background: #ffffff; border: 1px solid var(--border); border-radius: 6px; display: block; }
+    .file-row { display: flex; align-items: center; gap: 6px; font-size: 11px; font-family: var(--font-mono); min-width: 0; }
+    .file-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---- popovers / modal ---- */
+    .popover {
+      position: fixed; z-index: 970; background: var(--bg-2); border: 1px solid var(--border-hi);
+      border-radius: 9px; padding: 12px; width: 334px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .popover h4 { font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-back {
+      position: fixed; inset: 0; z-index: 960; background: rgba(2,6,14,.55);
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 64px;
+    }
+    .modal {
+      background: var(--bg-1); border: 1px solid var(--border-hi); border-radius: 10px;
+      width: 680px; max-width: 94vw; max-height: 84vh; overflow-y: auto; padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* ---- environment panel ---- */
+    .env-panel { display: flex; flex-direction: column; gap: 10px; }
+    .env-row { display: flex; gap: 6px; align-items: center; }
+    .tool-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 6px; }
+    .tool {
+      display: flex; align-items: center; gap: 8px; justify-content: space-between;
+      background: var(--sect); border: 1px solid var(--border-soft); border-radius: 6px;
+      padding: 5px 8px; min-width: 0;
+    }
+    .tool .nm { font-weight: 700; font-size: 11.5px; flex-shrink: 0; }
+    .tool .ver { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-2); }
+    .stage-strip { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; }
+    .stage-pill { border-radius: 6px; padding: 5px 7px; border: 1px solid var(--border); min-width: 0; background: var(--sect); }
+    .stage-pill.ready { border-color: var(--ok-bd); background: var(--ok-bg); }
+    .stage-pill.blocked { border-color: var(--bad-bd); background: var(--bad-bg); }
+    .stage-pill .h { font-size: 10.5px; font-weight: 800; }
+    .stage-pill.ready .h { color: var(--ok-fg); } .stage-pill.blocked .h { color: var(--bad-fg); }
+    .stage-pill .m { font-size: 9.5px; color: var(--text-1); margin-top: 2px; word-break: break-word; }
+    .cmdbox { display: flex; align-items: center; gap: 8px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+    .cmdbox code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-family: var(--font-mono); font-size: 11.5px; color: var(--ok-fg); }
+
+    /* ---- WELCOME HOME VIEW (FIX 3) ---- */
+    #welcome {
+      flex: 1; min-height: 0; height: 100%; overflow-y: auto;
+      background: var(--launch-bg); padding: 28px 34px 52px;
+    }
+    .wl-wrap { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .wl-hero {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .wl-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .wl-logo {
+      width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+      border: 1.5px solid #38bdf8; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px; color: #38bdf8;
+      box-shadow: 0 6px 20px rgba(14,165,233,0.22);
+    }
+    .wl-hero h1 { font-size: 21px; font-weight: 800; letter-spacing: -.3px; color: var(--text-0); }
+    .wl-hero p { font-size: 12.5px; color: var(--text-1); margin-top: 3px; line-height: 1.45; max-width: 740px; }
+    .wl-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .wl-env-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 15px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow);
+    }
+    .wl-env-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+    .wl-env-stages { display: flex; gap: 5px; flex-wrap: wrap; }
+    .wl-cards {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch;
+    }
+    @media (max-width: 1040px) { .wl-cards { grid-template-columns: 1fr; } }
+    .wl-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 11px;
+      min-width: 0; transition: border-color .15s ease;
+    }
+    .wl-card:hover { border-color: var(--border-hi); }
+    .wl-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wl-card-icon {
+      width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 800; border: 1px solid var(--info-bd); background: var(--info-bg); color: var(--info-fg);
+    }
+    .wl-card-icon.em { border-color: var(--ok-bd); background: var(--ok-bg); color: var(--ok-fg); }
+    .wl-card-icon.vio { border-color: var(--vio-bd); background: var(--vio-bg); color: var(--vio-fg); }
+    .wl-card h2 { font-size: 15px; font-weight: 700; color: var(--text-0); }
+    .wl-card .desc { font-size: 12px; color: var(--text-1); line-height: 1.5; }
+    .wl-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--text-2); }
+    .wl-list li::before { content: "• "; color: var(--emerald); font-weight: 800; }
+    .wl-target-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .target-pill {
+      background: var(--sect); border: 1px solid var(--border); color: var(--text-0);
+      padding: 4px 9px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all .14s ease;
+    }
+    .target-pill:hover { border-color: var(--sky); background: var(--info-bg); color: var(--info-fg); }
+    .target-pill .mini { font-family: var(--font-sans); font-size: 9.5px; font-weight: 600; color: var(--text-2); }
+    .wl-card-foot { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ---- launchpad ---- */
+    #launchpad { flex: 1; min-height: 0; height: 100%; overflow-y: auto; background: var(--launch-bg); padding: 22px 30px 44px; }
+    .lp-container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .lp-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; box-shadow: var(--shadow); }
+    .lp-card h2 { font-size: 14px; margin-bottom: 3px; }
+    .lp-card .desc { font-size: 11.5px; color: var(--text-2); margin-bottom: 12px; line-height: 1.45; }
+    .lp-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; align-items: start; }
+    .form-section { margin-bottom: 10px; padding: 10px 12px; background: var(--sect); border: 1px solid var(--border-soft); border-radius: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .form-title { font-size: 10.5px; font-weight: 800; color: var(--accent-txt); text-transform: uppercase; letter-spacing: .5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+    .inline { display: flex; gap: 6px; align-items: flex-end; }
+    .inline > label { flex: 1; }
+    .run-list { display: flex; flex-direction: column; gap: 6px; }
+    .run-item { display: flex; align-items: center; gap: 8px; background: var(--sect); border: 1px solid var(--border-soft); border-radius: 7px; padding: 6px 9px; min-width: 0; }
+    .run-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 11.5px; }
+
+    /* ---- activity log drawer (FIX 1: FIXED OVERLAY, NEVER CLIPPED) ---- */
+    #logDrawer {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 270px; z-index: 950;
+      display: flex; flex-direction: column; background: var(--log-bg);
+      border-top: 2px solid var(--border-hi); box-shadow: 0 -10px 32px rgba(0,0,0,0.45);
+    }
+    #logDrawer.hidden { display: none !important; }
+    .log-bar {
+      height: 36px; flex-shrink: 0; display: flex; align-items: center; gap: 8px;
+      padding: 0 12px; background: var(--bg-header); border-bottom: 1px solid var(--border);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .log-bar::-webkit-scrollbar { display: none; }
+    .log-bar .sp { flex: 1; min-width: 8px; }
+    #logBody {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px;
+      font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
+    }
+    .ll { white-space: pre-wrap; word-break: break-word; display: flex; gap: 8px; }
+    .ll .ts { color: var(--text-2); flex-shrink: 0; }
+    .ll .st { flex-shrink: 0; color: var(--info-fg); font-weight: 700; }
+    .ll.stderr .tx { color: var(--warn-fg); }
+    .ll.system .tx { color: var(--accent-txt); }
+    .ll.done-ok .tx { color: var(--ok-fg); font-weight: 700; }
+    .ll.done-bad .tx { color: var(--bad-fg); font-weight: 700; }
+
+    #toast { position: fixed; right: 16px; bottom: 18px; z-index: 980; display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
+    .toast { padding: 8px 12px; border-radius: 7px; font-size: 11.5px; box-shadow: var(--shadow); border: 1px solid var(--border-hi); background: var(--bg-2); color: var(--text-0); }
+    .toast.err { border-color: var(--bad-bd); color: var(--bad-fg); background: var(--bad-bg); }
+    .toast.ok { border-color: var(--ok-bd); color: var(--ok-fg); background: var(--ok-bg); }
+    #tauriBanner { background: var(--warn-bg); color: var(--warn-fg); border-bottom: 1px solid var(--warn-bd); padding: 5px 14px; font-size: 11.5px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="tauriBanner" class="hidden">Tauri backend not detected — open this UI through the desktop app (<span class="mono">window.__TAURI__</span> is unavailable).</div>
+
+  <!-- ============================ TOP BAR ============================ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="brand-btn" id="brandHome" title="Return to Welcome Home screen">
+        <span class="brand-icon">AC</span>
+        <span class="app-title">AnCore<small>v2.0.0</small></span>
+      </button>
+      <select id="wsSelect" class="select-input" title="Workspace"></select>
+      <button class="btn" id="btnOpenFolder">Open Folder…</button>
+    </div>
+    <div class="seg" id="viewSeg">
+      <button data-view="welcome" class="active">Home</button>
+      <button data-view="workbench">Pipeline Workbench</button>
+      <button data-view="launchpad">Custom Target Launchpad</button>
+    </div>
+    <div class="topbar-right">
+      <div class="seg" id="themeSeg" title="App theme">
+        <button data-theme-mode="dark">Dark</button><button data-theme-mode="light">Light</button><button data-theme-mode="system">System</button>
+      </div>
+      <span class="badge env-pill" id="envPill" title="Environment preflight"><span class="dot"></span><span id="envPillTxt">CHECKING…</span></span>
+      <button class="btn" id="btnLog"><span class="dot" id="logDot"></span>Activity Log</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <!-- ============================ WELCOME HOME VIEW (FIX 3) ============================ -->
+    <section id="welcome">
+      <div class="wl-wrap">
+        <div class="wl-hero">
+          <div class="wl-brand">
+            <div class="wl-logo">AC</div>
+            <div>
+              <h1>AnCore Scientific Studio v2.0.0</h1>
+              <p>Local-First 6-Stage Structure-Based Virtual Screening, Tri-Scoring Consensus (<span class="mono">RRF k=60</span>), D–H···A Angle-Filtered Interaction Fingerprints, and OpenMM AMBER14 / GBn2 MD Triage.</p>
+              <div class="wl-pills">
+                <span class="badge ok">100% Local Execution</span>
+                <span class="badge info">Vina · Vinardo · Pairwise AD4</span>
+                <span class="badge vio">D–H···A Angle-Filtered IFP</span>
+                <span class="badge warn">300–1200 DPI Publication PNGs</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="wlOpenFolder">Open Workspace Folder…</button>
+            <button class="btn btn-primary" id="wlOpenActive">Open Active Workbench →</button>
+          </div>
+        </div>
+
+        <!-- Compact live Environment Readiness Bar -->
+        <div class="wl-env-bar" id="wlEnvBar">
+          <div class="wl-env-left">
+            <span class="badge" id="wlEnvBadge">CHECKING…</span>
+            <span id="wlEnvSummary" style="font-size:12px; color:var(--text-1);">Probing local Python / Conda environment and scientific CLI dependencies…</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="wl-env-stages" id="wlEnvStages"></div>
+            <button class="btn btn-sm" id="wlOpenPreflight">Environment Preflight →</button>
+          </div>
+        </div>
+
+        <!-- Three User-Choice Cards -->
+        <div class="wl-cards">
+          <!-- Card 1: Build a Custom Project -->
+          <div class="wl-card">
+            <div class="wl-card-top">
+              <div class="wl-card-icon">⚙</div>
+              <span class="badge info">Holo or Apo</span>
+            </div>
+            <h2>1. Build a Custom Project</h2>
+            <p class="desc">Run the 6-stage pipeline on your own RCSB PDB ID or local <span class="mono">.pdb</span> receptor with custom <span class="mono">.smi</span> / <span class="mono">.sdf</span> libraries and live streaming logs.</p>
+            <ul class="wl-list">
+              <li>Holo co-crystal box or Apo manual box (<span class="mono">SKIPPED_APO</span> on Stage 2)</li>
+              <li>Biological assembly chains, 5.0 Å catalytic metals &amp; bridging waters</li>
+              <li>Built-in Environment Preflight verifying all 6 stages before running</li>
+            </ul>
+            <div class="wl-card-foot">
+              <button class="btn btn-primary" id="wlGoLaunchpad" style="flex:1;">Open Custom Target Launchpad →</button>
+            </div>
+          </div>
+
+          <!-- Card 2: Explore DEKOIS 2.0 Benchmark (10 Targets) -->
+          <div class="wl-card">
+            <div class="wl-card-top">
+              <div class="wl-card-icon em">◈</div>
+              <span class="badge ok" id="wlBenchCount">10 Targets</span>
+            </div>
+            <h2>2. Explore DEKOIS 2.0 Benchmark</h2>
+            <p class="desc">Inspect pre-computed virtual screening results across 10 diverse protein targets — kinases, nuclear receptors, proteases, and Zn<sup>2+</sup> metalloenzymes.</p>
+            <div style="font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--text-2);">Featured &amp; All 10 Targets</div>
+            <div class="wl-target-pills" id="wlBenchPills"></div>
+            <div class="wl-card-foot">
+              <button class="btn btn-primary" id="wlExploreBench" style="flex:1;">Open Benchmark in Workbench →</button>
+            </div>
+          </div>
+
+          <!-- Card 3: Educational Demo & Interactive Tutorial -->
+          <div class="wl-card">
+            <div class="wl-card-top">
+              <div class="wl-card-icon vio">🎓</div>
+              <span class="badge vio">Read-Only Walkthrough</span>
+            </div>
+            <h2>3. Educational Demo &amp; Tutorial</h2>
+            <p class="desc">New to structure-based virtual screening? Load a pre-run workspace with an interactive 6-stage beginner banner explaining every metric — zero files modified.</p>
+            <ul class="wl-list">
+              <li>How to read Stage 2 <span class="mono">spyrmsd</span> redocking &amp; <span class="mono">RRF k=60</span> rankings</li>
+              <li>How to inspect 5.0 Å pocket contacts, <span class="mono">T_IFP</span>, &amp; Mode B MD tiers</li>
+              <li>Step-by-step <span class="mono">Previous / Next</span> guide with live stage highlighting</li>
+            </ul>
+            <div class="wl-card-foot">
+              <button class="btn btn-primary" id="wlTut1STP" style="flex:1;">Tutorial: 1STP</button>
+              <button class="btn" id="wlTutAR" style="flex:1;">Tutorial: AR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ WORKBENCH ============================ -->
+    <section id="workbench" class="hidden">
+      <aside class="left-dock" id="leftDock">
+        <div class="dock-header"><span>Pipeline · 6 Stages</span><span class="badge" id="wsBadge">—</span></div>
+        <div class="dock-scroll" id="stageCards"></div>
+      </aside>
+
+      <div class="center">
+        <!-- Interactive 6-Stage Beginner Walkthrough Banner -->
+        <div id="tutorialBanner" class="hidden">
+          <div class="tut-top">
+            <span class="badge vio" id="tutStepBadge">Step 1 / 6</span>
+            <span class="tut-title" id="tutTitle">—</span>
+            <span class="badge ok">Read-Only Demo · No files modified</span>
+          </div>
+          <div class="tut-body" id="tutBody"></div>
+          <div class="tut-foot">
+            <div class="tut-dots" id="tutDots"></div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn btn-sm" id="tutPrev">← Previous</button>
+              <button class="btn btn-sm btn-primary" id="tutNext">Next →</button>
+              <button class="btn btn-sm" id="tutFinish">Finish Tutorial</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean 3Dmol.js Toolbar (FIX 2) -->
+        <div class="viewport-bar">
+          <button class="btn btn-sm" id="btnToggleLeft" title="Toggle pipeline rail">◧</button>
+          <span class="vsep"></span>
+          <button class="btn btn-sm" id="btnVisPocket" title="Show/hide 5.0 Å binding-pocket residue sticks">Pocket 5 Å</button>
+          <button class="btn btn-sm" id="btnVisLabels" title="Show/hide residue labels for 5.0 Å pocket residues">Labels</button>
+          <button class="btn btn-sm" id="btnVisSurface" title="Toggle semi-transparent surface around 5.0 Å pocket">Surface</button>
+          <button class="btn btn-sm" id="btnVisCocrystal" title="Overlay/hide co-crystal reference ligand (magenta/amber sticks)">Co-crystal</button>
+          <span class="vsep"></span>
+          <button class="btn btn-sm" id="btnCenterLig" title="Zoom camera to ligand">Center Ligand</button>
+          <button class="btn btn-sm" id="btnFullView" title="Zoom camera to full receptor">Full View</button>
+          <button class="btn btn-sm" id="btnSpin" title="Toggle continuous Y-axis rotation">Spin</button>
+          <span class="vsep"></span>
+          <div class="seg" id="canvasSeg" title="3D canvas background (independent of app theme)">
+            <button data-canvas="dark" class="active">Dark Canvas</button><button data-canvas="white">White Canvas</button>
+          </div>
+          <div class="sp"></div>
+          <button class="btn btn-sm btn-primary" id="btnExportPose">Publication Export ▾</button>
+          <button class="btn btn-sm" id="btnToggleRight" title="Toggle inspector">◨</button>
+        </div>
+
+        <div id="viewerWrap">
+          <div id="viewer"></div>
+          <div class="hud" id="hud"></div>
+          <div class="viewer-msg" id="viewerMsg">Select a workspace and a ligand row to render the real receptor and docked pose.</div>
+        </div>
+
+        <div class="table-panel" id="tablePanel">
+          <div class="table-bar">
+            <span class="ttl">Project Table</span><span class="badge" id="rowCount">0</span>
+            <input class="text-input search" id="search" placeholder="Search ligand / name / role…" />
+            <div class="seg" id="filterSeg">
+              <button data-f="all" class="active">All</button><button data-f="active">Actives</button><button data-f="decoy">Decoys</button><button data-f="md">Stage 6 MD</button>
+            </div>
+            <div class="sp"></div>
+            <div class="pager">
+              <select id="pageSize" class="select-input" style="width:72px; height:24px;"><option value="50">50</option><option value="100">100</option><option value="0">All</option></select>
+              <button class="btn btn-sm" id="pgPrev">‹</button><span id="pgInfo">1/1</span><button class="btn btn-sm" id="pgNext">›</button>
+            </div>
+            <button class="btn btn-sm" id="btnTable" title="Collapse or expand Project Table">▾ Collapse Table</button>
+          </div>
+          <div class="table-scroll" id="tableScroll"></div>
+        </div>
+      </div>
+
+      <aside class="right-dock" id="rightDock">
+        <div class="dock-header"><span>Pose &amp; Dynamics</span><span class="badge" id="selBadge">no ligand</span></div>
+        <div class="dock-scroll" id="inspector"></div>
+      </aside>
+    </section>
+
+    <!-- ============================ LAUNCHPAD ============================ -->
+    <section id="launchpad" class="hidden">
+      <div class="lp-container">
+        <div class="lp-card">
+          <h2>Environment Preflight</h2>
+          <div class="desc">Beginners: every stage lists the tools it needs. Missing tools block only the stages that use them.</div>
+          <div class="env-panel envHost" id="envHostLaunch"></div>
+        </div>
+        <div class="lp-grid">
+          <div class="lp-card">
+            <h2>Custom Target Setup</h2>
+            <div class="desc">Flags are passed verbatim to <span class="mono">stage1…stage6</span>. Stage 1 writes into <span class="mono">&lt;output&gt;/&lt;Target ID&gt;</span>; Stages 2–6 take the base output directory.</div>
+
+            <div class="form-section">
+              <div class="form-title">Target</div>
+              <div class="grid2">
+                <label class="fld">Target ID<input class="text-input" id="lpTarget" placeholder="e.g. 1M17 or MYTARGET" /></label>
+                <label class="fld">Output directory<input class="text-input" id="lpOut" /></label>
+              </div>
+              <div class="inline">
+                <label class="fld">Structure source
+                  <select class="select-input" id="lpSrc"><option value="rcsb">RCSB PDB ID (Target ID = 4-char PDB ID)</option><option value="local">Local .pdb file</option></select></label>
+                <label class="fld" id="lpLocalWrap" style="flex:2">Local PDB file<input class="text-input" id="lpLocal" placeholder="/path/to/structure.pdb" /></label>
+                <button class="btn" id="lpLocalBrowse">Browse…</button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-title"><span>Binding site mode</span>
+                <div class="seg" id="lpModeSeg"><button data-m="holo" class="active">Holo (co-crystal)</button><button data-m="apo">Apo (manual box)</button></div></div>
+              <div id="lpApoBox" class="hidden">
+                <div class="sc-note warn">Apo mode: Stage 1 uses <span class="mono">--apo --center … --size …</span>; Stage 2 redocking is reported as <b>SKIPPED_APO</b> (no co-crystal ligand).</div>
+                <div class="grid3" style="margin-top:8px">
+                  <label class="fld">Center X<input class="text-input" id="lpCx" type="number" step="0.1" /></label>
+                  <label class="fld">Center Y<input class="text-input" id="lpCy" type="number" step="0.1" /></label>
+                  <label class="fld">Center Z<input class="text-input" id="lpCz" type="number" step="0.1" /></label>
+                  <label class="fld">Size X (Å)<input class="text-input" id="lpSx" type="number" step="0.5" value="22" /></label>
+                  <label class="fld">Size Y (Å)<input class="text-input" id="lpSy" type="number" step="0.5" value="22" /></label>
+                  <label class="fld">Size Z (Å)<input class="text-input" id="lpSz" type="number" step="0.5" value="22" /></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-title">Stage 1 · receptor preparation</div>
+              <div class="grid2">
+                <label class="chk"><input type="checkbox" id="lpAssembly" /> Biological assembly expansion (<span class="mono">--chain ALL</span>)</label>
+                <label class="chk"><input type="checkbox" id="lpMetals" /> Retain pocket metals</label>
+                <label class="fld">Metal cutoff (Å)<input class="text-input" id="lpMetalCut" type="number" step="0.5" value="5.0" /></label>
+                <label class="chk"><input type="checkbox" id="lpWaters" /> Retain bridging waters</label>
+                <label class="fld">Water cutoff (Å)<input class="text-input" id="lpWaterCut" type="number" step="0.5" value="5.0" /></label>
+                <label class="fld">Protonation pH<input class="text-input" id="lpPh" type="number" step="0.1" value="7.4" /></label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-title">Stage 3 · ligand library <span class="badge">optional</span></div>
+              <div class="inline">
+                <label class="fld" style="flex:1">Custom ligands (.smi / .sdf)<input class="text-input" id="lpLig" placeholder="leave empty for the built-in library" /></label>
+                <button class="btn" id="lpLigBrowse">Browse…</button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-title">Stage 4 · consensus docking &nbsp;/&nbsp; Stage 6 · MD triage</div>
+              <div class="grid3">
+                <label class="fld">Vina exhaustiveness<input class="text-input" id="lpExh" type="number" min="1" value="8" /></label>
+                <label class="fld">RRF k<input class="text-input" id="lpRrf" type="number" min="1" value="60" /></label>
+                <label class="fld">Stage 6 mode
+                  <select class="select-input" id="lpS6">
+                    <option value="none">None</option><option value="A">Mode A (minimise)</option><option value="B">Mode B 60 ps GBn2</option><option value="C">Mode C Export</option>
+                  </select></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="lp-card">
+            <h2>Run</h2>
+            <div class="desc">One process at a time. Output streams into the Activity Log; the workspace reloads after every successful stage.</div>
+            <div class="run-list" id="runList"></div>
+            <div style="display:flex; gap:8px; margin-top:12px">
+              <button class="btn btn-primary" id="btnRunAll" style="flex:1">▶ Run Full Pipeline</button>
+              <button class="btn btn-danger" id="btnCancelLP">Cancel</button>
+            </div>
+            <div class="sc-note" id="lpMsg" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============================ FIXED ACTIVITY LOG DRAWER (FIX 1) ============================ -->
+<div id="logDrawer" class="hidden">
+  <div class="log-bar">
+    <strong style="font-size:11px; letter-spacing:.5px; text-transform:uppercase; white-space:nowrap;">Live Activity Log</strong>
+    <div class="seg" id="logFilterSeg">
+      <button data-lf="all" class="active">All</button>
+      <button data-lf="1">S1</button><button data-lf="2">S2</button><button data-lf="3">S3</button>
+      <button data-lf="4">S4</button><button data-lf="5">S5</button><button data-lf="6">S6</button>
+    </div>
+    <span class="badge" id="runBadge">idle</span>
+    <div class="sp"></div>
+    <button class="btn btn-sm" id="btnLogCopy">Copy</button>
+    <button class="btn btn-sm" id="btnLogClear">Clear</button>
+    <button class="btn btn-sm btn-danger" id="btnCancel">Cancel Run</button>
+    <button class="btn btn-sm" id="btnLogClose" title="Close Activity Log">×</button>
+  </div>
+  <div id="logBody"></div>
+</div>
+
+<!-- ============================ PUBLICATION EXPORT POPOVER ============================ -->
+<div class="popover hidden" id="pubPop">
+  <h4><span>Publication Export · <span id="pubTitle">Pose View</span></span><button class="btn btn-sm" id="pubClose">✕</button></h4>
+  <div>
+    <div class="sect-title" style="margin-bottom:5px">Resolution (DPI)</div>
+    <div class="seg" id="dpiPresets"><button data-dpi="300">300</button><button data-dpi="600">600</button><button data-dpi="900">900</button><button data-dpi="1200">1200</button></div>
+    <div class="inline" style="margin-top:7px; align-items:center">
+      <input type="range" id="dpiRange" min="300" max="1200" step="1" value="600" style="flex:1" />
+      <input type="number" class="text-input" id="dpiNum" min="300" max="1200" value="600" style="width:78px" />
+    </div>
+  </div>
+  <div>
+    <div class="sect-title" style="margin-bottom:5px">Print width</div>
+    <div class="seg" id="widthSeg"><button data-w="3.5">Single 3.5 in</button><button data-w="5.5">1.5-Col 5.5 in</button><button data-w="7.0">Double 7.0 in</button></div>
+  </div>
+  <div class="kv"><span class="k">Output pixels</span><span class="v" id="pubPx">—</span></div>
+  <div class="sc-note" id="pubNote">Background is always forced to pure white (#FFFFFF). PNG carries exact pHYs DPI metadata.</div>
+  <button class="btn btn-primary" id="pubGo">Export PNG…</button>
+</div>
+
+<div class="modal-back hidden" id="envModal"><div class="modal">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px"><h2 style="font-size:14px">Environment Preflight</h2><button class="btn btn-sm" id="envClose">✕</button></div>
+  <div class="env-panel envHost" id="envHostModal"></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* =============================================================================
+   AnCore Scientific Studio v2.0.0 — frontend
+   Wired 1:1 to AnCore_v2/src-tauri/src/main.rs
+   commands: detect_python_candidates, check_environment, list_workspaces, load_workspace,
+             load_structure_files, run_stage_command, cancel_running_stage, save_text_or_base64_file
+   events:   "ancore-log" {timestamp,stream,stage,line}; "ancore-stage-done" {stage,exit_code,success,cancelled,timestamp}
+   ============================================================================= */
+const T = window.__TAURI__ || null;
+const invoke = (cmd, args) => {
+  if (!T || !T.tauri) return Promise.reject(new Error('Tauri backend unavailable'));
+  return T.tauri.invoke(cmd, args || {});
+};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+const fmt = (v, d = 2) => { const n = num(v); return n === null ? '—' : n.toFixed(d); };
+const errMsg = e => (e && e.message) ? e.message : String(e);
+const clampDpi = v => Math.min(1200, Math.max(300, Math.round(+v || 300)));
+const STAGE_DIRS = ['01_Stage1_Target_and_Pocket', '02_Stage2_Redocking_Gate', '03_Stage3_Ligand_Library', '04_Stage4_Consensus_Docking', '05_Stage5_Interaction_Fingerprints', '06_Stage6_MD_Triage'];
+const STAGE_NAMES = ['Target & Pocket Prep', 'Redocking Gate', 'Ligand Library', 'Tri-Scoring Consensus', 'Interaction Fingerprints', 'MD Triage'];
+const TOOL_LABEL = {
+  python: 'Python', vina: 'AutoDock Vina', obabel: 'Open Babel', rdkit: 'RDKit', meeko: 'Meeko',
+  spyrmsd: 'spyrmsd', dimorphite_dl: 'dimorphite_dl', openmm: 'OpenMM', pdbfixer: 'PDBFixer',
+  openmmforcefields: 'openmmforcefields', 'openff-toolkit': 'openff-toolkit', numpy: 'NumPy',
+  scipy: 'SciPy', pandas: 'pandas', 'scikit-learn': 'scikit-learn'
+};
+const METAL_RESN = ['ZN', 'MG', 'FE', 'MN', 'CA', 'CU', 'CO', 'NI'];
+const FEATURED_BENCH = ['AR', 'PARP_1', 'HIV1PR', 'HDAC8', 'PDE5'];
+const TUTORIAL_STEPS = [
+  {
+    stage: 1,
+    title: 'Stage 01 — Target & Pocket Preparation',
+    body: 'Receptor coordinates are protonated at pH 7.4 and relaxed with backbone-restrained OpenMM minimization. Look at the Stage 01 card on the left: verify the retained biological assembly chains, catalytic metals (5.0 Å), low binding-site heavy-atom RMSD, and the steric clash gate (PASS).'
+  },
+  {
+    stage: 2,
+    title: 'Stage 02 — Independent Redocking Gate (spyrmsd)',
+    body: 'Before virtual screening, the docking box is validated by independent Phase B Top-1 redocking (symmetry-corrected spyrmsd ≤ 2.0 Å vs. naive box; Phase A local optimization is excluded from the gate). Apo workspaces display SKIPPED_APO. Click "Co-crystal" in the 3D toolbar to overlay the crystal reference pose.'
+  },
+  {
+    stage: 3,
+    title: 'Stage 03 — pH 7.4 Ligand Library Preparation',
+    body: 'Candidate compounds are ionized to physiological pH 7.4 (dimorphite_dl / RDKit), embedded in 3D with ETKDGv3, and minimized with MMFF94s. Check the Stage 03 card for undefined stereocenter and covalent warhead warnings before trusting docking scores.'
+  },
+  {
+    stage: 4,
+    title: 'Stage 04 — Tri-Scoring Consensus (RRF k=60)',
+    body: 'Every Vina pose is rescored with Vina, Vinardo, and Pairwise AD4, then fused via Reciprocal Rank Fusion (RRF k=60) and Mean-Z without imputing failed ligands. Use the Project Table below to filter Actives vs. Decoys and click any ligand row to inspect its real docked pose in 3D.'
+  },
+  {
+    stage: 5,
+    title: 'Stage 05 — D–H···A Angle-Filtered Interaction Fingerprints (T_IFP)',
+    body: 'Hydrogen bonds are geometrically filtered by donor–H···acceptor angle, rejecting distance-only false positives, and summarized as T_IFP similarity to the co-crystal binding pattern. Toggle "Pocket 5 Å" and "Labels" in the 3D toolbar and check the 2D radial pocket pharmacophore on the right.'
+  },
+  {
+    stage: 6,
+    title: 'Stage 06 — OpenMM AMBER14 / GBn2 MD Triage (Mode B & Mode C)',
+    body: 'Mode B runs short 300 K implicit-solvent GBn2 triage to report core RMSD, pocket contact retention %, <E_int>, and composite S_relax (a triage score, not a binding free energy), labeling poses STABLE / METASTABLE / UNSTABLE. Metalloenzymes (HDAC8, PDE5) are excluded from implicit GBn2 and routed to explicit-solvent Mode C bundles.'
+  }
+];
+
+const S = {
+  py: '', pyList: [], env: null, wsList: [], extra: [], ws: null, data: null, rows: [], fp: {}, s6: {},
+  filter: 'all', q: '', pageSize: 50, pageNo: 0, sort: { key: 'rank', dir: 1 },
+  sel: null, struct: null, cocrystal: null, pocketRes: [],
+  models: { rec: null, lig: null, cocrys: null },
+  vis: { pocket: false, labels: false, surface: false, cocrystal: false, spin: false },
+  running: null, waiter: null, logs: [], logFilter: 'all',
+  view: 'welcome', tutorial: { active: false, step: 0 },
+  pubTarget: 'pose', pubDpi: 600, pubW: 3.5, pubAspect: 1.6, themeMode: 'dark', canvas: 'dark',
+  viewer: null, tableOpen: true
+};
+
+/* ================================ THEME ================================ */
+const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function effectiveTheme() { return S.themeMode === 'system' ? ((mq && mq.matches) ? 'dark' : 'light') : S.themeMode; }
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', effectiveTheme());
+  $$('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.themeMode === S.themeMode));
+}
+function initTheme() {
+  const saved = localStorage.getItem('ancore.theme');
+  S.themeMode = ['dark', 'light', 'system'].includes(saved) ? saved : 'dark';
+  applyTheme();
+  $('#themeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.themeMode = b.dataset.themeMode; localStorage.setItem('ancore.theme', S.themeMode); applyTheme();
+  });
+  if (mq) { const h = () => { if (S.themeMode === 'system') applyTheme(); }; mq.addEventListener ? mq.addEventListener('change', h) : mq.addListener(h); }
+}
+
+/* ================================ TOAST / CLIPBOARD ================================ */
+function toast(msg, kind = '') {
+  const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg;
+  $('#toast').appendChild(d); setTimeout(() => d.remove(), kind === 'err' ? 9000 : 4000);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (_) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast('Copied to clipboard', 'ok');
+}
+
+/* ================================ ENVIRONMENT ================================ */
+function statusBadge(st) {
+  const ok = st && st.status === 'READY';
+  return `<span class="badge ${ok ? 'ok' : 'bad'}">${ok ? 'READY' : 'MISSING'}</span>`;
+}
+function renderWelcomeEnv() {
+  const env = S.env;
+  const badge = $('#wlEnvBadge'), sum = $('#wlEnvSummary'), stBox = $('#wlEnvStages');
+  if (!badge) return;
+  if (!env) {
+    badge.className = 'badge'; badge.textContent = S.py ? 'CHECKING…' : 'NO PYTHON';
+    sum.textContent = S.py ? `Probing ${S.py}…` : 'No local Python binary auto-detected. Open Environment Preflight to browse.';
+    stBox.innerHTML = '';
+    return;
+  }
+  const missing = (env.tool_order || []).filter(k => env[k] && env[k].status !== 'READY').map(k => TOOL_LABEL[k] || k);
+  badge.className = 'badge ' + (env.all_ready ? 'ok' : 'warn');
+  badge.textContent = env.all_ready ? 'ENV READY' : `MISSING TOOLS (${missing.length})`;
+  sum.textContent = env.all_ready
+    ? `All 6 stages ready on Python ${env.python.version || ''} (${env.python_path})`
+    : `Missing: ${missing.slice(0, 6).join(', ')}${missing.length > 6 ? '…' : ''}`;
+  stBox.innerHTML = (env.stages || []).map(s =>
+    `<span class="badge ${s.ready ? 'ok' : 'bad'}" title="${esc(s.name + (s.ready ? ' — Ready' : ' — Missing: ' + s.missing_deps.join(', ')))}">S${s.stage} ${s.ready ? '✓' : '✕'}</span>`
+  ).join('');
+}
+function renderEnvPanels() {
+  const env = S.env;
+  const opts = S.pyList.map(p => `<option value="${esc(p)}" ${p === S.py ? 'selected' : ''}>${esc(p)}</option>`).join('') || '<option value="">(no Python found — use Browse)</option>';
+  let tools = '<div class="sc-note">Checking environment…</div>', strip = '', cmd = 'conda env create -f AnCore_v2/environment_v2.yml', err = '';
+  if (env) {
+    cmd = env.install_command || cmd;
+    tools = '<div class="tool-grid">' + (env.tool_order || []).map(k => {
+      const t = env[k]; if (!t) return '';
+      let ver = t.version || t.detail || '';
+      if (k === 'vina') {
+        ver = `CLI ${env.vina.cli.status === 'READY' ? (env.vina.cli.version || 'ok') : 'MISSING'} · pkg ${env.vina.python_pkg.status === 'READY' ? (env.vina.python_pkg.version || 'ok') : 'MISSING'}`;
+      }
+      return `<div class="tool" title="${esc(ver)}"><span class="nm">${esc(TOOL_LABEL[k] || k)}</span><span class="ver">${esc(ver)}</span>${statusBadge(t)}</div>`;
+    }).join('') + '</div>';
+    strip = '<div class="stage-strip">' + env.stages.map(s =>
+      `<div class="stage-pill ${s.ready ? 'ready' : 'blocked'}" title="${esc(s.name)}"><div class="h">Stage ${s.stage} ${s.ready ? '✓ READY' : '✕ BLOCKED'}</div><div class="m">${s.ready ? esc(s.name) : 'needs: ' + esc(s.missing_deps.join(', '))}</div></div>`).join('') + '</div>';
+    if (env.probe_error) err = `<div class="sc-note warn">${esc(env.probe_error)}</div>`;
+  }
+  const html = `
+    <div class="env-row"><select class="select-input envPySel">${opts}</select>
+      <button class="btn envBrowse">Browse…</button><button class="btn envRecheck">Re-check</button></div>
+    ${err}${tools}
+    <div><div class="sect-title" style="margin-bottom:5px">Per-stage readiness</div>${strip}</div>
+    <div><div class="sect-title" style="margin-bottom:5px">Install everything (one command)</div>
+      <div class="cmdbox"><code>${esc(cmd)}</code><button class="btn btn-sm envCopy" data-cmd="${esc(cmd)}">Copy</button></div></div>`;
+  $$('.envHost').forEach(h => { h.innerHTML = html; });
+  const pill = $('#envPill'), txt = $('#envPillTxt');
+  pill.className = 'badge env-pill ' + (!env ? '' : env.all_ready ? 'ok' : 'warn');
+  txt.textContent = !env ? 'CHECKING…' : env.all_ready ? 'ENV READY' : 'MISSING TOOLS';
+  renderWelcomeEnv();
+  renderRunList();
+}
+async function detectPython() {
+  try { S.pyList = await invoke('detect_python_candidates'); } catch (e) { S.pyList = []; toast('Python detection failed: ' + errMsg(e), 'err'); }
+  S.pyList.sort((a, b) => (/ancore/i.test(b) ? 1 : 0) - (/ancore/i.test(a) ? 1 : 0));
+  const saved = localStorage.getItem('ancore.python');
+  S.py = (saved && (S.pyList.includes(saved) || saved)) ? saved : (S.pyList[0] || '');
+  if (S.py && !S.pyList.includes(S.py)) S.pyList.unshift(S.py);
+  renderEnvPanels();
+}
+async function checkEnv() {
+  if (!S.py) { S.env = null; renderEnvPanels(); $('#envPillTxt').textContent = 'NO PYTHON'; return; }
+  S.env = null; renderEnvPanels();
+  try { S.env = await invoke('check_environment', { pythonPath: S.py }); localStorage.setItem('ancore.python', S.py); }
+  catch (e) { toast('Environment check failed: ' + errMsg(e), 'err'); }
+  renderEnvPanels();
+}
+async function browsePython() {
+  try {
+    const p = await T.dialog.open({ multiple: false, title: 'Select Python / Conda interpreter' });
+    if (p) { S.py = p; if (!S.pyList.includes(p)) S.pyList.unshift(p); await checkEnv(); }
+  } catch (e) { toast(errMsg(e), 'err'); }
+}
+function bindEnvPanel() {
+  document.addEventListener('change', e => { if (e.target.classList.contains('envPySel')) { S.py = e.target.value; checkEnv(); } });
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('.envBrowse')) browsePython();
+    else if (t.closest('.envRecheck')) checkEnv();
+    else if (t.closest('.envCopy')) copyText(t.closest('.envCopy').dataset.cmd);
+  });
+  $('#envPill').addEventListener('click', () => $('#envModal').classList.remove('hidden'));
+  $('#envClose').addEventListener('click', () => $('#envModal').classList.add('hidden'));
+  $('#envModal').addEventListener('click', e => { if (e.target.id === 'envModal') $('#envModal').classList.add('hidden'); });
+}
+
+/* ================================ WORKSPACES & WELCOME ================================ */
+function wsOptionHtml(w) { return `<option value="${esc(w.path)}">${esc(w.target)}${w.stages_present ? ' · ' + w.stages_present.length + '/6' : ''}</option>`; }
+function renderWsSelect() {
+  const bench = S.wsList.filter(w => w.group === 'DEKOIS 2.0'), val = S.wsList.filter(w => w.group === 'Validation');
+  let h = '';
+  if (bench.length) h += `<optgroup label="DEKOIS 2.0 Benchmark (10 Targets)">${bench.map(wsOptionHtml).join('')}</optgroup>`;
+  if (val.length) h += `<optgroup label="Validation Stress Tests">${val.map(wsOptionHtml).join('')}</optgroup>`;
+  if (S.extra.length) h += `<optgroup label="Opened / Custom">${S.extra.map(w => `<option value="${esc(w.path)}">${esc(w.target)}</option>`).join('')}</optgroup>`;
+  if (!h) h = '<option value="">(no workspaces)</option>';
+  const sel = $('#wsSelect'); sel.innerHTML = h;
+  if (S.ws) sel.value = S.ws.dir;
+  renderWelcomeBenchmarks();
+}
+function renderWelcomeBenchmarks() {
+  const host = $('#wlBenchPills'); if (!host) return;
+  const bench = S.wsList.filter(w => w.group === 'DEKOIS 2.0');
+  $('#wlBenchCount').textContent = `${bench.length} Target${bench.length === 1 ? '' : 's'}`;
+  if (!bench.length) { host.innerHTML = '<span class="sc-note">No DEKOIS 2.0 workspaces detected yet.</span>'; return; }
+  const ordered = bench.slice().sort((a, b) => {
+    const ia = FEATURED_BENCH.indexOf(a.target), ib = FEATURED_BENCH.indexOf(b.target);
+    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    return a.target.localeCompare(b.target);
+  });
+  host.innerHTML = ordered.map(w => {
+    const tag = (w.target === 'HDAC8' || w.target === 'PDE5') ? 'Zn²⁺' : (w.target === 'HIV1PR' ? 'dimer' : (w.has_stage6_dir ? 'S1–6' : `${(w.stages_present || []).length}/6`));
+    return `<button class="target-pill" data-ws-path="${esc(w.path)}" title="Open ${esc(w.target)} in Pipeline Workbench">${esc(w.target)} <span class="mini">${esc(tag)}</span></button>`;
+  }).join('');
+}
+async function refreshWsList() {
+  try { const r = await invoke('list_workspaces'); S.wsList = r.workspaces || []; } catch (e) { toast('list_workspaces: ' + errMsg(e), 'err'); }
+  renderWsSelect();
+}
+function addExtra(dir, name) {
+  if (S.wsList.some(w => w.path === dir) || S.extra.some(w => w.path === dir)) return;
+  S.extra.push({ path: dir, target: name });
+}
+async function loadWorkspace(dir, keepSel) {
+  try {
+    const d = await invoke('load_workspace', { workspaceDir: dir });
+    S.data = d; S.ws = { dir, name: d.name }; S.cocrystal = null;
+    buildRows(); renderWsSelect(); renderStageCards(); renderTable();
+    $('#wsBadge').textContent = d.name; $('#wsBadge').className = 'badge info';
+    const prev = keepSel && S.sel ? S.sel.id : undefined;
+    if (prev !== undefined && (prev === null || S.rows.some(r => r.id === prev))) await selectLigand(prev);
+    else if (S.rows.length) await selectLigand(S.rows[0].id);
+    else await selectLigand(null);
+    return d;
+  } catch (e) { toast('load_workspace: ' + errMsg(e), 'err'); return null; }
+}
+async function openFolder() {
+  try {
+    const dir = await T.dialog.open({ directory: true, multiple: false, title: 'Open AnCore workspace folder' });
+    if (!dir) return;
+    const name = String(dir).split(/[\\/]/).filter(Boolean).pop();
+    addExtra(dir, name);
+    setView('workbench');
+    await loadWorkspace(dir);
+    if (S.data && !S.data.stages_present.length) toast('Folder has no stageN_manifest.json — nothing to display yet.', 'err');
+  } catch (e) { toast(errMsg(e), 'err'); }
+}
+
+/* ================================ TUTORIAL BANNER ================================ */
+function renderTutorial() {
+  const ban = $('#tutorialBanner');
+  if (!S.tutorial.active) {
+    ban.classList.add('hidden');
+    $$('#stageCards .stage-card.tut-active').forEach(el => el.classList.remove('tut-active'));
+    return;
+  }
+  const idx = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, S.tutorial.step));
+  S.tutorial.step = idx;
+  const st = TUTORIAL_STEPS[idx];
+  ban.classList.remove('hidden');
+  $('#tutStepBadge').textContent = `Step ${idx + 1} / ${TUTORIAL_STEPS.length}`;
+  $('#tutTitle').textContent = st.title;
+  $('#tutBody').textContent = st.body;
+  $('#tutPrev').disabled = idx === 0;
+  $('#tutNext').textContent = idx === TUTORIAL_STEPS.length - 1 ? 'Done ✓' : 'Next →';
+  $('#tutDots').innerHTML = TUTORIAL_STEPS.map((_, i) =>
+    `<span class="tut-dot ${i === idx ? 'active' : i < idx ? 'done' : ''}" data-tstep="${i}" title="Step ${i + 1}"></span>`
+  ).join('');
+  $$('#stageCards .stage-card').forEach(el => el.classList.toggle('tut-active', +el.dataset.stage === st.stage));
+  const activeCard = $(`#stageCards .stage-card[data-stage="${st.stage}"]`);
+  if (activeCard) activeCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  setTimeout(resizeViewer, 40);
+}
+async function startTutorial(targetName) {
+  const w = S.wsList.find(x => x.target === targetName) || S.wsList.find(x => x.target === '1STP') || S.wsList[0];
+  setView('workbench');
+  S.tutorial = { active: true, step: 0 };
+  if (w) await loadWorkspace(w.path);
+  renderTutorial();
+}
+function stopTutorial() {
+  S.tutorial.active = false;
+  renderTutorial();
+  setTimeout(resizeViewer, 40);
+}
+
+/* ================================ ROWS / TABLE ================================ */
+function buildRows() {
+  const d = S.data; S.fp = {}; S.s6 = {}; S.rows = [];
+  if (!d) return;
+  (d.stage5_fingerprints || []).forEach(tb => (tb.rows || []).forEach(r => { S.fp[r.ligand_id] = r; }));
+  const s6 = d.stage6_triage_summary;
+  if (s6) {
+    ['A', 'B'].forEach(mode => s6.rows.filter(r => r.mode === mode).forEach(r => { S.s6[r.ligand_id] = r; }));
+  }
+  const rk = d.stage4_ranking;
+  S.rows = ((rk && rk.rows) || []).map(r => {
+    const f = S.fp[r.ligand_id], m = S.s6[r.ligand_id];
+    return {
+      rank: r.consensus_rank, id: r.ligand_id, name: r.name, role: r.role, vina: r.score_vina, vinardo: r.score_vinardo, ad4: r.score_ad4,
+      rrf: r.rrf_score, z: r.mean_z_score, tifp: f ? f.ifp_tanimoto_to_cocrystal : null,
+      core: m ? m.rmsd_core_mean_A : null, pret: m && m.pocket_contact_retention !== null ? m.pocket_contact_retention * 100 : null,
+      eint: m ? m.e_int_mean_kcal_mol : null, tier: m ? m.stability_tier : null, hasMd: !!m
+    };
+  });
+}
+function rrfK() { const k = S.data && S.data.manifests && S.data.manifests.stage4 && S.data.manifests.stage4.settings; return (k && k.rrf_k) || 60; }
+const COLS = [
+  ['rank', 'RANK', 0, 'num'], ['id', 'LIGAND ID', 1, 'str'], ['role', 'ROLE', 1, 'str'], ['vina', 'VINA', 0, 'num', 2], ['vinardo', 'VINARDO', 0, 'num', 2],
+  ['ad4', 'AD4 (PAIRWISE)', 0, 'num', 2], ['rrf', 'RRF', 0, 'num', 4], ['z', 'MEAN-Z', 0, 'num', 3], ['tifp', 'T_IFP', 0, 'num', 3],
+  ['core', 'CORE RMSD', 0, 'num', 2], ['pret', 'POCKET RET%', 0, 'num', 0], ['eint', 'E_INT', 0, 'num', 1], ['tier', 'MD TIER', 1, 'str']
+];
+function tierBadge(t) {
+  if (!t) return '<span class="badge">—</span>';
+  const c = t === 'STABLE' ? 'ok' : t === 'METASTABLE' ? 'warn' : t === 'UNSTABLE' ? 'bad' : '';
+  return `<span class="badge ${c}">${esc(t)}</span>`;
+}
+function roleBadge(r) { return `<span class="badge ${r === 'ACTIVE' ? 'ok' : r === 'DECOY' ? '' : 'info'}">${esc(r || '—')}</span>`; }
+function filteredRows() {
+  const q = S.q.trim().toLowerCase();
+  let rows = S.rows.filter(r => {
+    if (S.filter === 'active' && r.role !== 'ACTIVE') return false;
+    if (S.filter === 'decoy' && r.role !== 'DECOY') return false;
+    if (S.filter === 'md' && !r.hasMd) return false;
+    if (q && !(`${r.id} ${r.name} ${r.role}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const { key, dir } = S.sort;
+  rows.sort((a, b) => {
+    const x = a[key], y = b[key];
+    if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1;
+    return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * dir;
+  });
+  return rows;
+}
+function renderTable() {
+  const panel = $('#tableScroll');
+  if (!S.rows.length) { panel.innerHTML = '<div class="table-empty">No Stage 4 ranking in this workspace (consensus_docking_ranking.csv missing).</div>'; $('#rowCount').textContent = '0'; $('#pgInfo').textContent = '0/0'; return; }
+  const all = filteredRows(); $('#rowCount').textContent = all.length + (all.length !== S.rows.length ? ' / ' + S.rows.length : '');
+  const size = S.pageSize || all.length || 1, pages = Math.max(1, Math.ceil(all.length / size));
+  if (S.pageNo >= pages) S.pageNo = pages - 1;
+  const slice = S.pageSize ? all.slice(S.pageNo * size, S.pageNo * size + size) : all;
+  $('#pgInfo').textContent = `${S.pageNo + 1}/${pages}`;
+  const head = COLS.map(c => {
+    const label = c[0] === 'rrf' ? `RRF (k=${rrfK()})` : c[1];
+    const arrow = S.sort.key === c[0] ? (S.sort.dir > 0 ? ' ▲' : ' ▼') : '';
+    return `<th class="${c[2] ? 'l' : ''}" data-k="${c[0]}">${esc(label)}${arrow}</th>`;
+  }).join('');
+  const body = slice.map(r => {
+    const tds = COLS.map(c => {
+      const k = c[0]; let v = r[k];
+      if (k === 'role') return `<td class="l">${roleBadge(v)}</td>`;
+      if (k === 'tier') return `<td class="l">${tierBadge(v)}</td>`;
+      if (k === 'id') return `<td class="l" title="${esc(r.name)}">${esc(v)}</td>`;
+      if (c[3] === 'num') return `<td>${k === 'rank' ? (v ?? '—') : fmt(v, c[4])}</td>`;
+      return `<td>${esc(v ?? '—')}</td>`;
+    }).join('');
+    return `<tr data-id="${esc(r.id)}" class="${S.sel && S.sel.id === r.id ? 'sel' : ''}">${tds}</tr>`;
+  }).join('');
+  panel.innerHTML = `<table class="ptable"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function bindTable() {
+  $('#tableScroll').addEventListener('click', e => {
+    const th = e.target.closest('th[data-k]');
+    if (th) { const k = th.dataset.k; S.sort = { key: k, dir: S.sort.key === k ? -S.sort.dir : 1 }; renderTable(); return; }
+    const tr = e.target.closest('tr[data-id]'); if (tr) selectLigand(tr.dataset.id);
+  });
+  let timer = null;
+  $('#search').addEventListener('input', e => { clearTimeout(timer); timer = setTimeout(() => { S.q = e.target.value; S.pageNo = 0; renderTable(); }, 120); });
+  $('#filterSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; S.filter = b.dataset.f; S.pageNo = 0;
+    $$('#filterSeg button').forEach(x => x.classList.toggle('active', x === b)); renderTable();
+  });
+  $('#pageSize').addEventListener('change', e => { S.pageSize = +e.target.value; S.pageNo = 0; renderTable(); });
+  $('#pgPrev').addEventListener('click', () => { if (S.pageNo > 0) { S.pageNo--; renderTable(); } });
+  $('#pgNext').addEventListener('click', () => { S.pageNo++; renderTable(); });
+  $('#btnTable').addEventListener('click', () => {
+    S.tableOpen = !S.tableOpen;
+    $('#tablePanel').classList.toggle('collapsed', !S.tableOpen);
+    $('#btnTable').textContent = S.tableOpen ? '▾ Collapse Table' : '▸ Expand Table';
+    setTimeout(resizeViewer, 230);
+  });
+}
+
+/* ================================ STAGE CARDS ================================ */
+const kv = (k, v) => `<div class="kv"><span class="k">${esc(k)}</span><span class="v" title="${esc(v)}">${v === undefined || v === null || v === '' ? '—' : esc(v)}</span></div>`;
+function stageStatusBadge(m) {
+  if (!m) return '<span class="badge">NOT RUN</span>';
+  const st = String(m.status || '').toUpperCase();
+  if (st === 'COMPLETED') return '<span class="badge ok">COMPLETED</span>';
+  if (st.startsWith('SKIPPED')) return `<span class="badge warn">${esc(st)}</span>`;
+  return `<span class="badge bad">${esc(st || '?')}</span>`;
+}
+function card(i, m, badgeHtml, body) {
+  const active = S.tutorial.active && TUTORIAL_STEPS[S.tutorial.step] && TUTORIAL_STEPS[S.tutorial.step].stage === i;
+  return `<div class="stage-card${active ? ' tut-active' : ''}" data-stage="${i}"><div class="sc-head"><span class="sc-num">0${i}</span><span class="sc-title" title="${esc(STAGE_NAMES[i - 1])}">${esc(STAGE_NAMES[i - 1])}</span>${badgeHtml}</div>
+    <div class="sc-sub" title="${esc(STAGE_DIRS[i - 1])}">${esc(STAGE_DIRS[i - 1])}</div><div class="sc-body">${body}</div></div>`;
+}
+function renderStageCards() {
+  const host = $('#stageCards'); const mf = (S.data && S.data.manifests) || {};
+  const m1 = mf.stage1, m2 = mf.stage2, m3 = mf.stage3, m4 = mf.stage4, m5 = mf.stage5, m6 = mf.stage6;
+  let out = '';
+  // Stage 1
+  out += card(1, m1, m1 ? `<span class="badge ${m1.clash_gate_verdict === 'PASS' ? 'ok' : 'bad'}">Clash ${esc(m1.clash_gate_verdict || '—')}</span>` : stageStatusBadge(null),
+    m1 ? kv('Chains', (m1.selected_chain || '—')) + kv('Bio-assembly expanded', m1.biological_assembly_expanded ? 'yes' : 'no') +
+      kv('Retained metals (5.0 Å)', m1.retained_metals_count) + kv('Site heavy-atom RMSD (Å)', fmt(m1.binding_site_heavy_atom_rmsd_A, 3)) +
+      kv('Clash gate', m1.clash_gate_verdict) + kv('Box mode', m1.box_definition_mode) + (m1.is_apo ? '<div class="chips"><span class="badge warn">APO</span></div>' : kv('Co-crystal ligand', m1.cocrystal_ligand_id))
+      : '<div class="sc-note">Stage 1 manifest not found.</div>');
+  // Stage 2
+  if (m2 && String(m2.status).toUpperCase() === 'SKIPPED_APO') {
+    out += card(2, m2, '<span class="badge warn">SKIPPED_APO</span>', `<div class="sc-note">${esc(m2.reason || 'Apo workspace: redocking gate not applicable.')}</div>`);
+  } else {
+    out += card(2, m2, m2 ? `<span class="badge ${m2.gate_passed ? 'ok' : 'bad'}">${m2.gate_passed ? 'GATE PASS' : 'GATE FAIL'}</span>` : stageStatusBadge(null),
+      m2 ? kv('Phase B Top-1 RMSD (spyrmsd, Å)', fmt(m2.top_rmsd_A, 3)) + kv('Naive-box RMSD (Å)', fmt(m2.naive_unfocused_rmsd_A, 3)) +
+        kv('Vina score (Phase B)', fmt(m2.score_vina, 2)) + kv('Verdict', m2.verdict) + '<div class="sc-note">Gate uses Phase B only — Phase A local diagnostic excluded.</div>'
+        : '<div class="sc-note">Stage 2 manifest not found.</div>');
+  }
+  // Stage 3
+  const eng = m3 && m3.protonation_engine_counts ? Object.entries(m3.protonation_engine_counts).map(([k, v]) => `${k}: ${v}`).join(', ') : '';
+  out += card(3, m3, m3 ? `<span class="badge info">pH ${esc(m3.target_ph)}</span>` : stageStatusBadge(null),
+    m3 ? kv('Ligands (A / D)', `${m3.total_ligands} (${m3.active_count} / ${m3.decoy_count})`) + kv('pH 7.4 protomers', eng) +
+      kv('ETKDGv3 / MMFF94s converged', `${m3.mmff94s_converged_count}/${m3.total_ligands}`) + kv('Undefined stereo ligands', m3.undefined_stereo_ligand_count) +
+      kv('Covalent warheads', m3.covalent_warhead_count) + kv('Charged ligands', m3.charged_ligand_count) : '<div class="sc-note">Stage 3 manifest not found.</div>');
+  // Stage 4
+  let b4 = '';
+  if (m4) {
+    const mt = m4.metrics_display_3dp || m4.metrics || {};
+    const auc = k => mt[k] ? fmt(mt[k].roc_auc, 3) : '—';
+    b4 = kv('Scored / total', `${m4.counts.scored}/${m4.counts.total_ligands}`) + kv('Failed ligands', m4.counts.scoring_failed) +
+      kv('RRF k', m4.settings.rrf_k) + kv('Exhaustiveness', m4.settings.exhaustiveness) +
+      '<div class="sc-note" style="margin-top:2px">ROC-AUC by scorer</div><div class="chips">' +
+      [['Vina', 'vina'], ['Vinardo', 'vinardo'], ['Pairwise AD4', 'ad4'], ['Mean-Z', 'zscore'], [`RRF k=${m4.settings.rrf_k}`, 'rrf']].map(([l, k]) => `<span class="badge info">${esc(l)} ${auc(k)}</span>`).join('') + '</div>' +
+      (m4.top1 ? kv('Top-1', m4.top1.ligand_id) : '');
+  }
+  out += card(4, m4, m4 ? `<span class="badge ${m4.counts.scoring_failed ? 'warn' : 'ok'}">${m4.counts.scoring_failed} failed</span>` : stageStatusBadge(null), m4 ? b4 : '<div class="sc-note">Stage 4 manifest not found.</div>');
+  // Stage 5
+  const hb = m5 && m5.hbond_geometry_summary || {};
+  out += card(5, m5, m5 ? '<span class="badge vio">D–H···A filtered</span>' : stageStatusBadge(null),
+    m5 ? kv('Angle-validated H-bond contacts', hb.angle_filtered_contacts) + kv('Angle-rejected radial candidates', hb.rejected_by_angle) +
+      kv('Distance-only fallback', hb.distance_only_fallback_contacts) + kv('Multi-chain ligands', m5.ligands_contacting_multiple_chains) +
+      kv('Co-crystal contacts', m5.cocrystal_reference ? m5.cocrystal_reference.n_contacts : null) + kv('Mean T_IFP actives / decoys', `${fmt(m5.mean_tanimoto_actives, 3)} / ${fmt(m5.mean_tanimoto_decoys, 3)}`)
+      : '<div class="sc-note">Stage 5 manifest not found.</div>');
+  // Stage 6
+  let b6, bd6;
+  const metalloenz = /^(HDAC8|PDE5)$/i.test((S.data && S.data.name) || '') || (m1 && m1.retained_metals_count > 0);
+  const s6all = (S.data && S.data.stage6_triage_summary && S.data.stage6_triage_summary.rows) || [];
+  if (m6 || s6all.length) {
+    const rowsB = s6all.filter(r => r.mode === 'B');
+    const rows = rowsB.length ? rowsB : s6all;
+    const best = rows.slice().sort((a, b) => (a.rank_s_relax ?? 1e9) - (b.rank_s_relax ?? 1e9))[0];
+    const modeBox = (m6 && m6.modes && (m6.modes.B || m6.modes.A)) || {};
+    const tiers = {}; rows.forEach(r => { if (r.stability_tier) tiers[r.stability_tier] = (tiers[r.stability_tier] || 0) + 1; });
+    bd6 = m6 ? `<span class="badge ${String(m6.status).toUpperCase() === 'COMPLETED' ? 'ok' : 'warn'}">${esc(m6.status || '—')}</span>` : '<span class="badge info">CSV ONLY</span>';
+    b6 = '<div class="sc-note">OpenMM AMBER14 / GAFF-2.11 / GBn2 triage (short implicit-solvent, not production MD)</div>' +
+      (best ? kv('Best ligand (S_relax)', best.ligand_id) + kv('S_relax (kcal/mol)', fmt(best.s_relax_kcal_mol, 2)) + kv('<E_int> (kcal/mol)', fmt(best.e_int_mean_kcal_mol, 2)) +
+        kv('Core RMSD (Å)', fmt(best.rmsd_core_mean_A, 2)) + kv('Pocket retention', best.pocket_contact_retention !== null ? fmt(best.pocket_contact_retention * 100, 0) + '%' : '—') : '') +
+      '<div class="chips">' + Object.entries(tiers).map(([t, n]) => `${tierBadge(t)}<span class="mono" style="font-size:10.5px">×${n}</span>`).join('') + '</div>' + kv('Force field', modeBox.protein_force_field || (best && best.forcefield_protein));
+  } else {
+    bd6 = metalloenz ? '<span class="badge warn">EXCLUDED</span>' : stageStatusBadge(null);
+    b6 = metalloenz ? '<div class="sc-note warn">Implicit GBn2 MD excluded for metalloenzymes — route to explicit-solvent Mode C.</div>' : '<div class="sc-note">Stage 6 manifest not found (not run yet).</div>';
+  }
+  out += card(6, m6, bd6, b6);
+  host.innerHTML = out;
+}
+
+/* ================================ TRUE 5.0 Å POCKET COORDINATE PARSER (FIX 2) ================================ */
+function isHydrogen(elem, atomName) {
+  const e = (elem || '').trim().toUpperCase();
+  if (e === 'H' || e === 'D') return true;
+  if (!e && atomName) {
+    const a = atomName.trim().toUpperCase();
+    if (/^[0-9]?H/.test(a)) return true;
+  }
+  return false;
+}
+function parseLigandHeavyAtoms(text, format) {
+  if (!text) return [];
+  const atoms = [];
+  const lines = text.split(/\r?\n/);
+  const fmtLower = (format || '').toLowerCase();
+  const looksPdb = fmtLower === 'pdb' || lines.some(l => l.startsWith('ATOM  ') || l.startsWith('HETATM'));
+  if (looksPdb) {
+    for (const line of lines) {
+      if (!line.startsWith('ATOM  ') && !line.startsWith('HETATM')) continue;
+      if (line.length < 54) continue;
+      const x = parseFloat(line.slice(30, 38)), y = parseFloat(line.slice(38, 46)), z = parseFloat(line.slice(46, 54));
+      if (!isFinite(x) || !isFinite(y) || !isFinite(z)) continue;
+      const elem = line.slice(76, 78).trim();
+      const name = line.slice(12, 16).trim();
+      if (isHydrogen(elem, name)) continue;
+      atoms.push([x, y, z]);
+    }
+    return atoms;
+  }
+  // SDF V3000 check
+  let inV30 = false;
+  for (const line of lines) {
+    if (line.includes('M  V30 BEGIN ATOM')) { inV30 = true; continue; }
+    if (line.includes('M  V30 END ATOM')) { inV30 = false; break; }
+    if (inV30 && line.startsWith('M  V30')) {
+      const p = line.trim().split(/\s+/);
+      if (p.length >= 7) {
+        const elem = p[3];
+        const x = parseFloat(p[4]), y = parseFloat(p[5]), z = parseFloat(p[6]);
+        if (isFinite(x) && isFinite(y) && isFinite(z) && !isHydrogen(elem, '')) atoms.push([x, y, z]);
+      }
+    }
+  }
+  if (atoms.length) return atoms;
+  // SDF V2000
+  if (lines.length >= 5) {
+    const natoms = parseInt(lines[3].slice(0, 3).trim(), 10);
+    if (isFinite(natoms) && natoms > 0) {
+      for (let i = 0; i < natoms && (4 + i) < lines.length; i++) {
+        const l = lines[4 + i];
+        let x = parseFloat(l.slice(0, 10)), y = parseFloat(l.slice(10, 20)), z = parseFloat(l.slice(20, 30));
+        let elem = l.slice(31, 34).trim();
+        if (!isFinite(x) || !isFinite(y) || !isFinite(z)) {
+          const p = l.trim().split(/\s+/);
+          x = parseFloat(p[0]); y = parseFloat(p[1]); z = parseFloat(p[2]); elem = p[3] || '';
+        }
+        if (isFinite(x) && isFinite(y) && isFinite(z) && !isHydrogen(elem, '')) atoms.push([x, y, z]);
+      }
+    }
+  }
+  return atoms;
+}
+function titleResn(r) {
+  const s = (r || '').trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
+}
+function computePocketResidues(receptorPdb, ligandText, ligandFormat, cutoff = 5.0) {
+  if (!receptorPdb || !ligandText) return [];
+  const lig = parseLigandHeavyAtoms(ligandText, ligandFormat);
+  if (!lig.length) return [];
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (const [x, y, z] of lig) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+  }
+  const c2 = cutoff * cutoff;
+  const hitMap = new Map();
+  const caMap = new Map();
+  const lines = receptorPdb.split(/\r?\n/);
+  for (const line of lines) {
+    if (!line.startsWith('ATOM  ')) continue;
+    if (line.length < 54) continue;
+    const resn = line.slice(17, 20).trim();
+    if (!resn || resn === 'HOH' || resn === 'WAT' || METAL_RESN.includes(resn.toUpperCase())) continue;
+    const chain = line.slice(21, 22).trim();
+    const resi = parseInt(line.slice(22, 26).trim(), 10);
+    if (!isFinite(resi)) continue;
+    const key = chain + ':' + resi;
+    const atomName = line.slice(12, 16).trim();
+    const x = parseFloat(line.slice(30, 38)), y = parseFloat(line.slice(38, 46)), z = parseFloat(line.slice(46, 54));
+    if (!isFinite(x) || !isFinite(y) || !isFinite(z)) continue;
+    if (atomName === 'CA') caMap.set(key, { x, y, z });
+    if (x < minX - cutoff || x > maxX + cutoff || y < minY - cutoff || y > maxY + cutoff || z < minZ - cutoff || z > maxZ + cutoff) continue;
+    const elem = line.slice(76, 78).trim();
+    if (isHydrogen(elem, atomName)) continue;
+    let close = false;
+    for (let i = 0; i < lig.length; i++) {
+      const dx = x - lig[i][0], dy = y - lig[i][1], dz = z - lig[i][2];
+      if (dx * dx + dy * dy + dz * dz <= c2) { close = true; break; }
+    }
+    if (close) {
+      let rec = hitMap.get(key);
+      if (!rec) { rec = { key, chain, resi, resn, labelName: titleResn(resn) + resi, sx: 0, sy: 0, sz: 0, n: 0 }; hitMap.set(key, rec); }
+      rec.sx += x; rec.sy += y; rec.sz += z; rec.n++;
+    }
+  }
+  const list = Array.from(hitMap.values()).map(r => ({
+    key: r.key, chain: r.chain, resi: r.resi, resn: r.resn, labelName: r.labelName,
+    pos: caMap.get(r.key) || { x: r.sx / r.n, y: r.sy / r.n, z: r.sz / r.n }
+  }));
+  list.sort((a, b) => a.chain.localeCompare(b.chain) || a.resi - b.resi);
+  return list;
+}
+function pocketSelectorsByChain(recModel) {
+  const byChain = new Map();
+  for (const r of S.pocketRes) {
+    if (!byChain.has(r.chain)) byChain.set(r.chain, []);
+    byChain.get(r.chain).push(r.resi);
+  }
+  const sels = [];
+  byChain.forEach((resis, chain) => {
+    const sel = { model: recModel, resi: resis, hetflag: false };
+    if (chain) sel.chain = chain;
+    sels.push(sel);
+  });
+  return sels;
+}
+
+/* ================================ 3DMOL VIEWER (FIX 2) ================================ */
+function hasMol() { return typeof window.$3Dmol !== 'undefined'; }
+function bgHex() { return S.canvas === 'white' ? 0xffffff : 0x0b1220; }
+function ensureViewer() {
+  if (S.viewer) return S.viewer;
+  if (!hasMol()) return null;
+  S.viewer = $3Dmol.createViewer($('#viewer'), { backgroundColor: bgHex() });
+  S.viewer.setBackgroundColor(bgHex(), 1.0);
+  S.viewer.render();
+  return S.viewer;
+}
+function resizeViewer() { if (S.viewer) { S.viewer.resize(); S.viewer.render(); } }
+function syncVisButtons() {
+  $('#btnVisPocket').classList.toggle('active-toggle', S.vis.pocket);
+  $('#btnVisLabels').classList.toggle('active-toggle', S.vis.labels);
+  $('#btnVisSurface').classList.toggle('active-toggle', S.vis.surface);
+  $('#btnVisCocrystal').classList.toggle('active-amber', S.vis.cocrystal);
+  $('#btnSpin').classList.toggle('active-emerald', S.vis.spin);
+}
+function refreshLabels(forceWhite = false) {
+  const v = S.viewer; if (!v) return;
+  v.removeAllLabels();
+  if (!S.vis.labels || !S.pocketRes.length) return;
+  const isWhite = forceWhite || S.canvas === 'white';
+  for (const r of S.pocketRes) {
+    v.addLabel(r.labelName, {
+      position: r.pos,
+      font: 'Helvetica, Arial, sans-serif',
+      fontSize: 11,
+      fontColor: isWhite ? '#0f172a' : '#f8fafc',
+      backgroundColor: isWhite ? '#ffffff' : '#0f172a',
+      backgroundOpacity: 0.82,
+      borderThickness: 1,
+      borderColor: isWhite ? '#cbd5e1' : '#334155',
+      borderOpacity: 0.9,
+      inFront: true,
+      showBackground: true
+    });
+  }
+}
+function applyVisualStyles(opts = {}) {
+  const v = S.viewer; if (!v || !S.models.rec) return;
+  const forceWhite = !!opts.forceWhite;
+  const keepSurface = !!opts.keepSurface;
+  const isWhite = forceWhite || S.canvas === 'white';
+  const rec = S.models.rec, lig = S.models.lig;
+
+  v.setBackgroundColor(isWhite ? 0xffffff : 0x0b1220, 1.0);
+
+  // 1. Clean protein cartoon/ribbon ONLY by default
+  const recColor = isWhite ? '#64748b' : '#7c93b8';
+  v.setStyle({ model: rec }, { cartoon: { color: recColor, opacity: 0.92 } });
+
+  // 2. Retained pocket metal ions as spheres
+  v.setStyle({ model: rec, resn: METAL_RESN }, { sphere: { scale: 0.65, colorscheme: 'Jmol' } });
+  v.setStyle({ model: rec, hetflag: true, elem: METAL_RESN }, { sphere: { scale: 0.65, colorscheme: 'Jmol' } });
+
+  // 3. Docked ligand (bold greenCarbon sticks)
+  if (lig) {
+    v.setStyle({ model: lig }, { stick: { colorscheme: 'greenCarbon', radius: 0.24 } });
+  }
+
+  // 4. Optional 5.0 Å binding-pocket residue sticks (OFF by default)
+  if (S.vis.pocket && S.pocketRes.length) {
+    for (const sel of pocketSelectorsByChain(rec)) {
+      v.addStyle(sel, { stick: { colorscheme: 'cyanCarbon', radius: 0.13 } });
+    }
+  }
+
+  // 5. Optional co-crystal reference overlay (translucent magenta/amber sticks)
+  if (S.models.cocrys) {
+    if (S.vis.cocrystal && S.sel && S.sel.id !== null) {
+      v.setStyle({ model: S.models.cocrys }, { stick: { colorscheme: 'magentaCarbon', radius: 0.18, opacity: 0.78 } });
+    } else {
+      v.setStyle({ model: S.models.cocrys }, {});
+    }
+  }
+
+  // 6. Optional residue labels for 5.0 Å pocket ONLY (OFF by default)
+  refreshLabels(forceWhite);
+
+  // 7. Optional semi-transparent molecular surface around 5.0 Å pocket (OFF by default)
+  if (!keepSurface) {
+    v.removeAllSurfaces();
+    if (S.vis.surface) {
+      const surfColor = isWhite ? '#94a3b8' : '#cbd5e1';
+      if (S.pocketRes.length) {
+        for (const sel of pocketSelectorsByChain(rec)) {
+          try { v.addSurface($3Dmol.SurfaceType.VDW, { opacity: 0.42, color: surfColor }, sel); } catch (_) { /* optional */ }
+        }
+      } else {
+        try { v.addSurface($3Dmol.SurfaceType.VDW, { opacity: 0.35, color: surfColor }, { model: rec, hetflag: false }); } catch (_) { /* optional */ }
+      }
+    }
+  }
+
+  v.render();
+}
+function setCanvas(mode) {
+  S.canvas = mode; localStorage.setItem('ancore.canvas', mode);
+  $('#viewerWrap').classList.toggle('canvas-white', mode === 'white');
+  $$('#canvasSeg button').forEach(b => b.classList.toggle('active', b.dataset.canvas === mode));
+  if (S.viewer) {
+    const isWhite = mode === 'white';
+    S.viewer.setBackgroundColor(isWhite ? 0xffffff : 0x0b1220, 1.0);
+    if (S.models.rec) applyVisualStyles({ keepSurface: true });
+    else S.viewer.render();
+  }
+}
+async function ensureCocrystalLoaded() {
+  if (!S.ws) return null;
+  if (S.cocrystal && S.cocrystal.dir === S.ws.dir) return S.cocrystal;
+  try {
+    const res = await invoke('load_structure_files', { workspaceDir: S.ws.dir, ligandId: null });
+    S.cocrystal = { dir: S.ws.dir, text: res.ligand_text || null, format: res.ligand_format || 'pdb' };
+  } catch (_) {
+    S.cocrystal = { dir: S.ws.dir, text: null, format: 'pdb' };
+  }
+  return S.cocrystal;
+}
+async function drawStructure() {
+  const msg = $('#viewerMsg');
+  if (!hasMol()) {
+    msg.classList.remove('hidden');
+    msg.innerHTML = '3Dmol.js could not be loaded (offline?).<br>3D rendering is disabled — tables, 2D diagram, and stage runs still work.';
+    return;
+  }
+  const v = ensureViewer(); const st = S.struct;
+  v.removeAllModels(); v.removeAllShapes(); v.removeAllSurfaces(); v.removeAllLabels();
+  S.models = { rec: null, lig: null, cocrys: null };
+  if (!st || !st.receptor_pdb) {
+    msg.classList.remove('hidden');
+    msg.textContent = st ? 'No prepared receptor in this workspace (Stage 1 output missing).' : 'Select a workspace and a ligand row to render the real receptor and docked pose.';
+    v.render();
+    return;
+  }
+  msg.classList.add('hidden');
+  S.models.rec = v.addModel(st.receptor_pdb, 'pdb');
+  if (st.ligand_text) S.models.lig = v.addModel(st.ligand_text, st.ligand_format || 'sdf');
+
+  if (S.vis.cocrystal && S.sel && S.sel.id !== null) {
+    const cc = await ensureCocrystalLoaded();
+    if (cc && cc.text) S.models.cocrys = v.addModel(cc.text, cc.format || 'pdb');
+  }
+
+  applyVisualStyles();
+  if (S.models.lig) v.zoomTo({ model: S.models.lig });
+  else v.zoomTo();
+  if (S.vis.spin) v.spin('y');
+  v.render();
+}
+function updateHud() {
+  const h = $('#hud'); const s = S.sel; if (!s) { h.innerHTML = ''; return; }
+  const r = s.row;
+  const pInfo = S.pocketRes.length ? `${S.pocketRes.length} pocket residues (≤5.0 Å)` : 'no ligand coordinates';
+  h.innerHTML = `<b>${esc((S.data && S.data.name) || '')} · ${esc(s.id === null ? 'Co-crystal' : s.id)}</b>`
+    + (r ? `<br>Vina ${fmt(r.vina, 2)} · RRF ${fmt(r.rrf, 4)} · T_IFP ${fmt(r.tifp, 3)}` : '')
+    + `<div class="hud-sub">${esc(pInfo)}${S.vis.cocrystal && S.models.cocrys ? ' · Co-crystal overlay ON' : ''}</div>`;
+}
+
+/* ================================ SELECTION + INSPECTOR ================================ */
+async function selectLigand(id) {
+  if (!S.ws) return;
+  const row = id === null ? null : (S.rows.find(r => r.id === id) || null);
+  S.sel = { id, row };
+  $$('#tableScroll tr.sel').forEach(t => t.classList.remove('sel'));
+  $$('#tableScroll tr[data-id]').forEach(t => { if (t.dataset.id === id) t.classList.add('sel'); });
+  $('#selBadge').textContent = id === null ? 'co-crystal' : id; $('#selBadge').className = 'badge info';
+  try { S.struct = await invoke('load_structure_files', { workspaceDir: S.ws.dir, ligandId: id }); }
+  catch (e) { S.struct = null; toast('load_structure_files: ' + errMsg(e), 'err'); }
+  S.pocketRes = (S.struct && S.struct.receptor_pdb && S.struct.ligand_text)
+    ? computePocketResidues(S.struct.receptor_pdb, S.struct.ligand_text, S.struct.ligand_format, 5.0)
+    : [];
+  await drawStructure();
+  updateHud();
+  renderInspector();
+}
+function contactList(fpRow) {
+  if (!fpRow || !fpRow.ifp_bits) return [];
+  return String(fpRow.ifp_bits).split(';').filter(Boolean).map(s => {
+    const i = s.lastIndexOf(':'); const left = s.slice(0, i), type = s.slice(i + 1); const j = left.indexOf(':');
+    return { chain: left.slice(0, j), res: left.slice(j + 1), type };
+  });
+}
+function currentFpRow() {
+  if (!S.sel) return null;
+  if (S.sel.id === null) return Object.values(S.fp).find(r => r.role === 'COCRYSTAL_REF') || null;
+  return S.fp[S.sel.id] || null;
+}
+function modeCCard() {
+  const pe = S.data && S.data.production_export; if (!pe) return '';
+  const want = ['system.xml', 'complex_solvated.pdb', 'run_production_openmm.py', 'production_bundle_manifest.json'];
+  if (!pe.has_bundles) return `<div class="sect"><div class="sect-title"><span>Mode C Export</span><span class="badge">NO BUNDLES</span></div><div class="sc-note">No <span class="mono">production_export/</span> bundles in this workspace. Run Stage 6 with Mode C to export explicit-solvent OpenMM bundles.</div></div>`;
+  const b = (S.sel && pe.bundles.find(x => x.ligand_id === S.sel.id)) || pe.bundles[0];
+  const gro = (b.files || []).includes('gromacs_templates');
+  return `<div class="sect"><div class="sect-title"><span>Mode C Export · ${esc(b.ligand_id)}</span><span class="badge ok">${pe.bundles.length} bundle${pe.bundles.length > 1 ? 's' : ''}</span></div>
+    ${want.map(f => `<div class="file-row"><span class="badge ${(b.files || []).includes(f) ? 'ok' : 'bad'}">${(b.files || []).includes(f) ? '✓' : '✕'}</span><span class="nm" title="${esc(f)}">${esc(f)}</span></div>`).join('')}
+    <div class="file-row"><span class="badge ${gro ? 'warn' : 'bad'}">${gro ? 'TEMPLATE_ONLY' : 'MISSING'}</span><span class="nm">gromacs_templates/</span></div>
+    <div class="sc-note">GROMACS: <b>TEMPLATE_ONLY</b> (.mdp + driver script; generate ligand .itp via acpype/openff-interchange).</div>
+    <div class="sc-note mono" style="word-break:break-all">${esc(b.path)}</div></div>`;
+}
+function renderInspector() {
+  const host = $('#inspector'); const s = S.sel;
+  if (!s) { host.innerHTML = '<div class="sc-note" style="padding:8px">Select a ligand from the Project Table.</div>' + modeCCard(); return; }
+  const r = s.row, f = currentFpRow(), m = s.id !== null ? S.s6[s.id] : null;
+  let h = `<div class="sect"><div class="sect-title"><span>${esc(s.id === null ? 'Co-crystal reference' : s.id)}</span>${r ? roleBadge(r.role) : '<span class="badge info">REFERENCE</span>'}</div>
+    <div class="sc-note">${esc(r ? r.name : (f ? f.name : 'Co-crystal ligand from Stage 2 / Stage 1'))}</div></div>`;
+  if (r) {
+    h += `<div class="sect"><div class="sect-title">Stage 4 · tri-scoring</div><div class="score-grid">
+      <div class="score-cell"><div class="l">Vina</div><div class="n">${fmt(r.vina, 2)}</div></div>
+      <div class="score-cell"><div class="l">Vinardo</div><div class="n">${fmt(r.vinardo, 2)}</div></div>
+      <div class="score-cell"><div class="l">Pairwise AD4</div><div class="n">${fmt(r.ad4, 2)}</div></div>
+      <div class="score-cell"><div class="l">RRF k=${rrfK()}</div><div class="n">${fmt(r.rrf, 4)}</div></div>
+      <div class="score-cell"><div class="l">Mean-Z</div><div class="n">${fmt(r.z, 3)}</div></div>
+      <div class="score-cell"><div class="l">Rank</div><div class="n">${r.rank ?? '—'}</div></div></div></div>`;
+  }
+  if (f) {
+    h += `<div class="sect"><div class="sect-title"><span>Stage 5 · angle-filtered IFP</span><span class="badge vio">T_IFP ${fmt(f.ifp_tanimoto_to_cocrystal, 3)}</span></div>
+      ${kv('Contacts / IFP bits', `${f.n_contacts} / ${f.n_bits}`)}${kv('H-bonds (angle-filtered / distance-only)', `${f.hbond_angle_filtered_n} / ${f.hbond_distance_only_n}`)}
+      ${kv('H-bonds rejected by angle', f.hbond_rejected_by_angle_n)}${kv('Mean D–H···A angle (°)', fmt(f.hbond_mean_angle_deg, 1))}${kv('Chains contacted', f.chains_contacted)}
+      ${kv('Hydrophobic / π-stack / salt bridge', `${f.n_Hydrophobic} / ${f.n_PiStacking} / ${f.n_SaltBridge}`)}</div>`;
+  } else if (S.data && S.data.manifests.stage5 === null) h += '<div class="sect"><div class="sc-note">Stage 5 not available for this workspace.</div></div>';
+  if (m) {
+    h += `<div class="sect"><div class="sect-title"><span>Stage 6 · OpenMM triage (mode ${esc(m.mode)})</span>${tierBadge(m.stability_tier)}</div>
+      ${kv('S_relax (kcal/mol)', fmt(m.s_relax_kcal_mol, 2))}${kv('<E_int> (kcal/mol)', fmt(m.e_int_mean_kcal_mol, 2))}${kv('Core RMSD mean / end (Å)', `${fmt(m.rmsd_core_mean_A, 2)} / ${fmt(m.rmsd_core_end_A, 2)}`)}
+      ${kv('Pocket retention', m.pocket_contact_retention !== null ? fmt(m.pocket_contact_retention * 100, 0) + '%' : '—')}${kv('Ligand FF / solvent', `${m.ligand_ff_used || '—'} / ${m.solvent_model || '—'}`)}
+      <div class="sc-note">Triage score, not a free energy.</div></div>`;
+  } else if (S.data && !S.data.manifests.stage6 && !S.data.stage6_triage_summary) {
+    const met = /^(HDAC8|PDE5)$/i.test(S.data.name) || (S.data.manifests.stage1 && S.data.manifests.stage1.retained_metals_count > 0);
+    if (met) h += '<div class="sect"><div class="sc-note warn">Implicit GBn2 MD excluded for metalloenzymes — route to explicit-solvent Mode C.</div></div>';
+  }
+  h += `<div class="sect"><div class="sect-title"><span>2D radial pocket pharmacophore</span><button class="btn btn-sm" id="btnExportPharm">Export ▾</button></div>
+    <canvas id="pharmCanvas"></canvas><div class="sc-note" id="pharmNote"></div></div>`;
+  h += modeCCard();
+  host.innerHTML = h;
+  drawPharmOnScreen();
+}
+
+/* ================================ 2D PHARMACOPHORE ================================ */
+const PH_COL = { HBond: '#059669', Hydrophobic: '#d97706', SaltBridge: '#dc2626', PiStacking: '#7c3aed', PiCation: '#c026d3', Halogen: '#0891b2', MetalCoord: '#475569', WaterBridge: '#0284c7' };
+function drawPharm(ctx, W, H, data) {
+  const s = W / 720; ctx.save(); ctx.setTransform(s, 0, 0, s, 0, 0);
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 720, 720 * (H / W));
+  const cx = 360, cy = 350, R = 245;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0F172A'; ctx.font = '700 22px Helvetica, Arial, sans-serif'; ctx.fillText(data.title, 360, 28);
+  ctx.fillStyle = '#475569'; ctx.font = '14px Helvetica, Arial, sans-serif'; ctx.fillText(data.subtitle, 360, 52);
+  const res = data.residues;
+  ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  const nr = Math.max(res.length, 1), rad = nr > 22 ? 24 : nr > 14 ? 29 : 34;
+  res.forEach((r, i) => {
+    const a = -Math.PI / 2 + (i / nr) * Math.PI * 2; r.x = cx + R * Math.cos(a); r.y = cy + R * Math.sin(a);
+  });
+  res.forEach(r => {
+    r.types.forEach((t, k) => {
+      const off = (k - (r.types.length - 1) / 2) * 5; const dx = r.y - cy, dy = -(r.x - cx), L = Math.hypot(dx, dy) || 1;
+      ctx.strokeStyle = PH_COL[t] || '#64748b'; ctx.lineWidth = t === 'HBond' ? 2.6 : 2.2;
+      ctx.setLineDash(t === 'Hydrophobic' ? [3, 5] : t === 'HBond' ? [] : [9, 4]);
+      ctx.beginPath(); ctx.moveTo(cx + 62 * (r.x - cx) / R + off * dx / L, cy + 62 * (r.y - cy) / R + off * dy / L);
+      ctx.lineTo(r.x + (-(r.x - cx) / R) * rad + off * dx / L, r.y + (-(r.y - cy) / R) * rad + off * dy / L); ctx.stroke();
+    });
+  });
+  ctx.setLineDash([]);
+  res.forEach(r => {
+    const c = PH_COL[r.types[0]] || '#64748b';
+    ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(r.x, r.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0F172A'; ctx.font = `700 ${rad > 30 ? 12 : 10}px Helvetica, Arial, sans-serif`; ctx.fillText(r.label, r.x, r.y - 3);
+    ctx.fillStyle = '#64748B'; ctx.font = `${rad > 30 ? 10 : 9}px Helvetica, Arial, sans-serif`; ctx.fillText('chain ' + r.chain, r.x, r.y + 10);
+  });
+  ctx.fillStyle = '#ECFDF5'; ctx.strokeStyle = '#059669'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#064E3B'; ctx.font = '700 16px Helvetica, Arial, sans-serif'; ctx.fillText(data.centerLabel, cx, cy - 6);
+  ctx.font = '11px Helvetica, Arial, sans-serif'; ctx.fillText('ligand', cx, cy + 12);
+  const types = Array.from(new Set(res.flatMap(r => r.types))); let lx = 360 - types.length * 52;
+  types.forEach(t => {
+    ctx.strokeStyle = PH_COL[t] || '#64748b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lx, 672); ctx.lineTo(lx + 18, 672); ctx.stroke();
+    ctx.fillStyle = '#334155'; ctx.font = '12px Helvetica, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(t, lx + 22, 672); ctx.textAlign = 'center'; lx += 104;
+  });
+  if (!res.length) { ctx.fillStyle = '#64748B'; ctx.font = '15px Helvetica, Arial, sans-serif'; ctx.fillText('No Stage 5 contacts available for this ligand', 360, 450); }
+  ctx.restore();
+}
+function pharmData() {
+  const f = currentFpRow(); const s = S.sel; if (!s) return null;
+  const groups = new Map();
+  contactList(f).forEach(c => { const k = c.chain + ':' + c.res; if (!groups.has(k)) groups.set(k, { chain: c.chain, label: c.res, types: [] }); const g = groups.get(k); if (!g.types.includes(c.type)) g.types.push(c.type); });
+  const residues = Array.from(groups.values()).sort((a, b) => a.chain.localeCompare(b.chain) || (parseInt(a.label.replace(/\D/g, '')) || 0) - (parseInt(b.label.replace(/\D/g, '')) || 0));
+  return {
+    title: `${(S.data && S.data.name) || ''} · ${s.id === null ? 'Co-crystal' : s.id}`,
+    subtitle: f ? `Stage 5 angle-filtered IFP · T_IFP ${fmt(f.ifp_tanimoto_to_cocrystal, 3)} · ${residues.length} residues` : 'No fingerprint row',
+    centerLabel: (s.id === null ? 'REF' : String(s.id).slice(0, 10)), residues
+  };
+}
+function drawPharmOnScreen() {
+  const cv = $('#pharmCanvas'); if (!cv) return;
+  const dpr = window.devicePixelRatio || 1, w = Math.max(200, Math.round(cv.clientWidth || 330));
+  cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr);
+  const d = pharmData(); if (!d) return;
+  drawPharm(cv.getContext('2d'), cv.width, cv.height, d);
+  $('#pharmNote').textContent = 'Always rendered on white for publication.';
+}
+
+/* ================================ PNG pHYs DPI + EXPORT ================================ */
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function injectPngDpi(u8, dpi) {
+  const sig = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+  for (let i = 0; i < 8; i++) if (u8[i] !== sig[i]) throw new Error('Not a PNG');
+  const ppm = Math.round(dpi / 0.0254);
+  const chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9); chunk.set([0x70, 0x48, 0x59, 0x73], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const parts = [u8.subarray(0, 33), chunk];
+  const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let p = 33;
+  while (p + 12 <= u8.length) {
+    const len = view.getUint32(p); const type = String.fromCharCode(u8[p + 4], u8[p + 5], u8[p + 6], u8[p + 7]); const end = p + 12 + len;
+    if (type !== 'pHYs') parts.push(u8.subarray(p, end));
+    p = end;
+  }
+  const out = new Uint8Array(parts.reduce((a, b) => a + b.length, 0)); let o = 0; parts.forEach(b => { out.set(b, o); o += b.length; });
+  return out;
+}
+function dataUrlToU8(url) { const b = atob(url.split(',')[1]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function u8ToBase64(u) { let s = ''; const CH = 0x8000; for (let i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH)); return btoa(s); }
+function pubSize() {
+  const aspect = S.pubTarget === 'pose' ? S.pubAspect : 1;
+  const W = Math.round(S.pubW * S.pubDpi); return { W, H: Math.round(W / aspect), aspect };
+}
+function refreshPub() {
+  $$('#dpiPresets button').forEach(b => b.classList.toggle('active', +b.dataset.dpi === S.pubDpi));
+  $$('#widthSeg button').forEach(b => b.classList.toggle('active', +b.dataset.w === S.pubW));
+  $('#dpiRange').value = S.pubDpi; $('#dpiNum').value = S.pubDpi;
+  const z = pubSize(); $('#pubPx').textContent = `${z.W} × ${z.H} px  (${S.pubW} in @ ${S.pubDpi} DPI)`;
+}
+function openPub(target, anchor) {
+  S.pubTarget = target;
+  if (target === 'pose') {
+    if (!S.viewer || !S.struct || !S.struct.receptor_pdb) { toast('Load a structure first.', 'err'); return; }
+    const w = $('#viewerWrap'); S.pubAspect = Math.max(0.3, w.clientWidth / Math.max(1, w.clientHeight));
+  } else if (!S.sel) { toast('Select a ligand first.', 'err'); return; }
+  $('#pubTitle').textContent = target === 'pose' ? '3D Pose View' : '2D Pocket Pharmacophore';
+  const pop = $('#pubPop'), r = anchor.getBoundingClientRect(); pop.classList.remove('hidden');
+  pop.style.top = Math.min(window.innerHeight - pop.offsetHeight - 10, r.bottom + 6) + 'px';
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - 344, r.right - 334)) + 'px';
+  $('#pubNote').textContent = 'Background is always forced to pure white (#FFFFFF). PNG carries exact pHYs DPI metadata.';
+  refreshPub();
+}
+function bindPub() {
+  $('#dpiPresets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.pubDpi = clampDpi(b.dataset.dpi); refreshPub(); } });
+  $('#dpiRange').addEventListener('input', e => { S.pubDpi = clampDpi(e.target.value); refreshPub(); });
+  $('#dpiNum').addEventListener('change', e => { S.pubDpi = clampDpi(e.target.value); refreshPub(); });
+  $('#widthSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.pubW = +b.dataset.w; refreshPub(); } });
+  $('#pubClose').addEventListener('click', () => $('#pubPop').classList.add('hidden'));
+  $('#btnExportPose').addEventListener('click', e => { const p = $('#pubPop'); if (!p.classList.contains('hidden') && S.pubTarget === 'pose') p.classList.add('hidden'); else openPub('pose', e.currentTarget); });
+  document.addEventListener('click', e => { const b = e.target.closest('#btnExportPharm'); if (b) openPub('pharm', b); });
+  $('#pubGo').addEventListener('click', doExport);
+}
+const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+async function renderPharmPng(W, H) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+  drawPharm(ctx, W, H, pharmData());
+  const url = cv.toDataURL('image/png'); if (url.length < 100) throw new Error('Canvas too large for this WebView — lower DPI or width.');
+  return { url, W, H };
+}
+async function renderPosePng(W, H) {
+  const v = S.viewer, el = $('#viewer'); const canvas = el.querySelector('canvas'); if (!canvas) throw new Error('3D canvas not found');
+  const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  let maxW = 4096, maxH = 4096;
+  if (gl) { const vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS), rb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE); maxW = Math.min(vp[0], rb); maxH = Math.min(vp[1], rb); }
+  let k = Math.min(1, maxW / W, maxH / H); const tw = Math.max(64, Math.floor(W * k)), th = Math.max(64, Math.floor(H * k));
+  const dpr = window.devicePixelRatio || 1;
+  const prev = { l: el.style.left, t: el.style.top, r: el.style.right, b: el.style.bottom, w: el.style.width, h: el.style.height };
+  const wrapOv = $('#viewerWrap').style.overflow;
+  const viewState = v.getView();
+  const wasSpin = S.vis.spin;
+  try {
+    if (wasSpin) v.spin(false);
+    applyVisualStyles({ forceWhite: true, keepSurface: true });
+    el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.left = '0px'; el.style.top = '0px';
+    el.style.width = (tw / dpr) + 'px'; el.style.height = (th / dpr) + 'px';
+    v.resize(); v.setView(viewState); v.render(); await raf2(); v.render();
+    const url = canvas.toDataURL('image/png'); if (url.length < 100) throw new Error('WebGL returned an empty frame');
+    return { url, W: canvas.width, H: canvas.height, clamped: k < 1 };
+  } finally {
+    el.style.left = prev.l || '0px'; el.style.top = prev.t || '0px'; el.style.right = prev.r || '0px'; el.style.bottom = prev.b || '0px'; el.style.width = prev.w; el.style.height = prev.h;
+    $('#viewerWrap').style.overflow = wrapOv;
+    applyVisualStyles({ forceWhite: false, keepSurface: true });
+    v.resize(); v.setView(viewState); v.render();
+    if (wasSpin) v.spin('y');
+  }
+}
+async function doExport() {
+  const btn = $('#pubGo'); btn.disabled = true; const label = btn.textContent; btn.textContent = 'Rendering…';
+  try {
+    const z = pubSize(); let r;
+    if (S.pubTarget === 'pose') r = await renderPosePng(z.W, z.H); else r = await renderPharmPng(z.W, z.H);
+    const effDpi = Math.max(1, Math.round(r.W / S.pubW));
+    if (r.clamped || r.W !== z.W) $('#pubNote').textContent = `GPU limit: exported ${r.W} × ${r.H} px (${effDpi} DPI at ${S.pubW} in).`;
+    const png = injectPngDpi(dataUrlToU8(r.url), effDpi);
+    const base = `${(S.data && S.data.name) || 'ancore'}_${S.sel && S.sel.id !== null ? S.sel.id : 'cocrystal'}_${S.pubTarget === 'pose' ? 'pose3d' : 'pharmacophore'}_${effDpi}dpi.png`;
+    const path = await T.dialog.save({ defaultPath: base, filters: [{ name: 'PNG image', extensions: ['png'] }] });
+    if (!path) return;
+    const saved = await invoke('save_text_or_base64_file', { path, content: u8ToBase64(png), isBase64: true });
+    toast(`Saved ${r.W}×${r.H} px @ ${effDpi} DPI → ${saved}`, 'ok');
+  } catch (e) { toast('Export failed: ' + errMsg(e), 'err'); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+
+/* ================================ ACTIVITY LOG + RUNNER ================================ */
+function setRunning(stage) {
+  S.running = stage ? { stage } : null;
+  $('#logDot').classList.toggle('run', !!stage); $('#runBadge').textContent = stage ? `running · stage ${stage}` : 'idle';
+  $('#runBadge').className = 'badge ' + (stage ? 'ok' : '');
+  $$('.runBtn, #btnRunAll').forEach(b => { b.disabled = !!stage; });
+}
+function logLineHtml(e) {
+  const ts = String(e.timestamp || '').slice(11, 23);
+  return `<div class="ll ${esc(e.stream)} ${e.cls || ''}" data-stage="${e.stage}"><span class="ts">${esc(ts)}</span><span class="st">S${e.stage}</span><span class="tx">${esc(e.line)}</span></div>`;
+}
+function pushLog(e) {
+  S.logs.push(e); if (S.logs.length > 6000) S.logs.shift();
+  if (S.logFilter !== 'all' && String(e.stage) !== S.logFilter) return;
+  const body = $('#logBody');
+  body.insertAdjacentHTML('beforeend', logLineHtml(e));
+  while (body.childElementCount > 2500) body.firstElementChild.remove();
+  body.scrollTop = body.scrollHeight;
+}
+function rerenderLog() {
+  const body = $('#logBody');
+  const rows = S.logs.filter(e => S.logFilter === 'all' || String(e.stage) === S.logFilter).slice(-2500);
+  body.innerHTML = rows.map(logLineHtml).join('');
+  body.scrollTop = body.scrollHeight;
+}
+function toggleLog(show) {
+  const d = $('#logDrawer');
+  const want = show === undefined ? d.classList.contains('hidden') : show;
+  d.classList.toggle('hidden', !want);
+  $('#btnLog').classList.toggle('active-toggle', want);
+  if (want) { const b = $('#logBody'); b.scrollTop = b.scrollHeight; }
+}
+async function initEvents() {
+  if (!T || !T.event) return;
+  await T.event.listen('ancore-log', ev => pushLog(ev.payload));
+  await T.event.listen('ancore-stage-done', async ev => {
+    const p = ev.payload;
+    pushLog({
+      timestamp: p.timestamp, stream: 'system', stage: p.stage, cls: p.success ? 'done-ok' : 'done-bad',
+      line: p.cancelled ? `Stage ${p.stage} cancelled (exit ${p.exit_code})` : `Stage ${p.stage} finished with exit code ${p.exit_code}`
+    });
+    setRunning(null);
+    const w = S.waiter; S.waiter = null;
+    if (p.success && !p.cancelled && S.ws) await loadWorkspace(S.ws.dir, true);
+    if (w) w(p);
+  });
+}
+async function cancelRun() {
+  try { const r = await invoke('cancel_running_stage'); toast(r.cancelled ? `Cancelling stage ${r.stage}…` : 'No stage is running.'); } catch (e) { toast(errMsg(e), 'err'); }
+}
+function runStage(stage, args) {
+  if (S.running) return Promise.reject(new Error('A stage is already running — cancel it first.'));
+  if (!S.py) return Promise.reject(new Error('Select a Python interpreter in the Environment Preflight first.'));
+  setRunning(stage); toggleLog(true);
+  const done = new Promise(res => { S.waiter = res; });
+  return invoke('run_stage_command', { pythonPath: S.py, stage, args, cwd: '' }).then(() => done).catch(e => { setRunning(null); S.waiter = null; throw e; });
+}
+
+/* ================================ LAUNCHPAD ================================ */
+const LP = { mode: 'holo' };
+const lpv = id => $('#' + id).value.trim();
+function lpOut() { return lpv('lpOut').replace(/[\\/]+$/, ''); }
+function lpTarget() { return lpv('lpTarget'); }
+function stageArgs(stage) {
+  const id = lpTarget(), out = lpOut(); if (!id) throw new Error('Enter a Target ID.'); if (!out) throw new Error('Enter an output directory.');
+  const a = ['--pdb-id', id];
+  if (stage === 1) {
+    if (lpv('lpSrc') === 'local') { if (!lpv('lpLocal')) throw new Error('Choose a local .pdb file.'); a.push('--local-pdb', lpv('lpLocal')); }
+    a.push('--out-dir', `${out}/${id}`);
+    if ($('#lpAssembly').checked) a.push('--chain', 'ALL');
+    if ($('#lpMetals').checked) a.push('--keep-metals', '--metal-cutoff', lpv('lpMetalCut') || '5.0');
+    if ($('#lpWaters').checked) a.push('--keep-waters', '--water-cutoff', lpv('lpWaterCut') || '5.0');
+    a.push('--ph', lpv('lpPh') || '7.4');
+    if (LP.mode === 'apo') {
+      const c = ['lpCx', 'lpCy', 'lpCz'].map(lpv), z = ['lpSx', 'lpSy', 'lpSz'].map(lpv);
+      if (c.concat(z).some(v => v === '' || isNaN(+v))) throw new Error('Apo mode needs box center X/Y/Z and size X/Y/Z.');
+      a.push('--apo', '--center', ...c, '--size', ...z);
+    }
+    return a;
+  }
+  a.push('--out-dir', out);
+  if (stage === 3) {
+    a.push('--ph', lpv('lpPh') || '7.4'); const f = lpv('lpLig');
+    if (f) a.push(/\.(smi|smiles|txt)$/i.test(f) ? '--smiles' : '--sdf', f);
+  }
+  if (stage === 4) a.push('--exhaustiveness', lpv('lpExh') || '8', '--rrf-k', lpv('lpRrf') || '60', '--box-source', LP.mode === 'apo' ? 'stage1' : 'auto');
+  if (stage === 6) { const m = lpv('lpS6'); if (m === 'none') return null; a.push('--mode', m); if (m === 'B') a.push('--prod-ps', '60'); }
+  return a;
+}
+function renderRunList() {
+  const host = $('#runList'); if (!host) return;
+  host.innerHTML = [1, 2, 3, 4, 5, 6].map(i => {
+    const st = S.env && S.env.stages.find(s => s.stage === i); const blocked = st && !st.ready;
+    return `<div class="run-item"><span class="sc-num">0${i}</span><span class="nm" title="${esc(STAGE_NAMES[i - 1])}">${esc(STAGE_NAMES[i - 1])}</span>
+      ${st ? `<span class="badge ${st.ready ? 'ok' : 'bad'}" title="${esc(blocked ? 'Missing: ' + st.missing_deps.join(', ') : 'Ready')}">${st.ready ? 'READY' : 'BLOCKED'}</span>` : ''}
+      <button class="btn btn-sm runBtn" data-stage="${i}" ${S.running ? 'disabled' : ''}>Run</button></div>`;
+  }).join('');
+}
+function lpMsg(t, bad) { const m = $('#lpMsg'); m.textContent = t; m.className = 'sc-note' + (bad ? ' warn' : ''); }
+async function runOne(stage) {
+  let args; try { args = stageArgs(stage); } catch (e) { lpMsg(errMsg(e), true); return null; }
+  if (args === null) { lpMsg('Stage 6 mode is "None" — skipped.'); return { success: true, skipped: true }; }
+  try { lpMsg(`Running stage ${stage}…`); const p = await runStage(stage, args); await afterRun(); return p; }
+  catch (e) { lpMsg(errMsg(e), true); toast(errMsg(e), 'err'); return null; }
+}
+async function afterRun() {
+  const dir = `${lpOut()}/${lpTarget()}`;
+  addExtra(dir, lpTarget()); renderWsSelect();
+  if (!S.ws || S.ws.dir !== dir) { const d = await loadWorkspace(dir); if (d) lpMsg(`Workspace ${dir} loaded.`); }
+}
+async function runPipeline() {
+  for (let i = 1; i <= 6; i++) {
+    const p = await runOne(i);
+    if (!p || !p.success) { lpMsg(`Pipeline stopped at stage ${i}.`, true); return; }
+  }
+  lpMsg('Full pipeline finished.'); toast('Pipeline finished', 'ok');
+}
+async function browseInto(inputId, filters, title) {
+  try { const p = await T.dialog.open({ multiple: false, title, filters }); if (p) $('#' + inputId).value = p; } catch (e) { toast(errMsg(e), 'err'); }
+}
+async function initLaunchpad() {
+  try { let h = await T.path.homeDir(); h = String(h).replace(/[\\/]+$/, ''); $('#lpOut').value = h + '/AnCore_v2/workspaces'; } catch (_) { $('#lpOut').value = 'AnCore_v2/workspaces'; }
+  $('#lpModeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; LP.mode = b.dataset.m;
+    $$('#lpModeSeg button').forEach(x => x.classList.toggle('active', x === b)); $('#lpApoBox').classList.toggle('hidden', LP.mode !== 'apo');
+  });
+  $('#lpSrc').addEventListener('change', () => { const local = lpv('lpSrc') === 'local'; $('#lpLocalWrap').style.opacity = local ? 1 : .45; });
+  $('#lpSrc').dispatchEvent(new Event('change'));
+  $('#lpLocalBrowse').addEventListener('click', () => { $('#lpSrc').value = 'local'; $('#lpSrc').dispatchEvent(new Event('change')); browseInto('lpLocal', [{ name: 'PDB structure', extensions: ['pdb', 'gz', 'ent'] }], 'Select local PDB'); });
+  $('#lpLigBrowse').addEventListener('click', () => browseInto('lpLig', [{ name: 'Ligands', extensions: ['smi', 'sdf'] }], 'Select ligand file (.smi / .sdf)'));
+  $('#runList').addEventListener('click', e => { const b = e.target.closest('.runBtn'); if (b) runOne(+b.dataset.stage); });
+  $('#btnRunAll').addEventListener('click', runPipeline);
+  $('#btnCancelLP').addEventListener('click', cancelRun);
+  renderRunList();
+}
+
+/* ================================ VIEW SWITCH + WIRING ================================ */
+function setView(v) {
+  S.view = v;
+  $$('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  $('#welcome').classList.toggle('hidden', v !== 'welcome');
+  $('#workbench').classList.toggle('hidden', v !== 'workbench');
+  $('#launchpad').classList.toggle('hidden', v !== 'launchpad');
+  if (v === 'workbench') {
+    if (!S.ws && S.wsList.length) {
+      const def = S.wsList.find(w => w.target === 'AR') || S.wsList.find(w => w.target === '1STP') || S.wsList[0];
+      if (def) loadWorkspace(def.path);
+    }
+    setTimeout(() => { resizeViewer(); drawPharmOnScreen(); }, 40);
+  }
+}
+function wire() {
+  $('#brandHome').addEventListener('click', () => setView('welcome'));
+  $('#viewSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
+  $('#wsSelect').addEventListener('change', e => {
+    if (!e.target.value) return;
+    if (S.view === 'welcome') setView('workbench');
+    loadWorkspace(e.target.value);
+  });
+  $('#btnOpenFolder').addEventListener('click', openFolder);
+
+  // Welcome screen actions
+  $('#wlOpenFolder').addEventListener('click', openFolder);
+  $('#wlOpenActive').addEventListener('click', () => setView('workbench'));
+  $('#wlOpenPreflight').addEventListener('click', () => $('#envModal').classList.remove('hidden'));
+  $('#wlGoLaunchpad').addEventListener('click', () => setView('launchpad'));
+  $('#wlExploreBench').addEventListener('click', async () => {
+    const first = S.wsList.find(w => w.target === 'AR') || S.wsList.find(w => w.group === 'DEKOIS 2.0') || S.wsList[0];
+    setView('workbench');
+    if (first) await loadWorkspace(first.path);
+  });
+  $('#wlBenchPills').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-ws-path]'); if (!b) return;
+    setView('workbench');
+    await loadWorkspace(b.dataset.wsPath);
+  });
+  $('#wlTut1STP').addEventListener('click', () => startTutorial('1STP'));
+  $('#wlTutAR').addEventListener('click', () => startTutorial('AR'));
+
+  // Tutorial banner controls
+  $('#tutPrev').addEventListener('click', () => { if (S.tutorial.step > 0) { S.tutorial.step--; renderTutorial(); } });
+  $('#tutNext').addEventListener('click', () => {
+    if (S.tutorial.step < TUTORIAL_STEPS.length - 1) { S.tutorial.step++; renderTutorial(); }
+    else stopTutorial();
+  });
+  $('#tutFinish').addEventListener('click', stopTutorial);
+  $('#tutDots').addEventListener('click', e => {
+    const d = e.target.closest('.tut-dot[data-tstep]'); if (!d) return;
+    S.tutorial.step = +d.dataset.tstep; renderTutorial();
+  });
+
+  // Activity Log drawer
+  $('#btnLog').addEventListener('click', () => toggleLog());
+  $('#btnLogClose').addEventListener('click', () => toggleLog(false));
+  $('#btnLogClear').addEventListener('click', () => { S.logs = []; $('#logBody').innerHTML = ''; });
+  $('#btnLogCopy').addEventListener('click', () => copyText(S.logs.filter(e => S.logFilter === 'all' || String(e.stage) === S.logFilter).map(e => `[${e.timestamp}] S${e.stage} ${e.stream}: ${e.line}`).join('\n')));
+  $('#btnCancel').addEventListener('click', cancelRun);
+  $('#logFilterSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-lf]'); if (!b) return;
+    S.logFilter = b.dataset.lf;
+    $$('#logFilterSeg button').forEach(x => x.classList.toggle('active', x === b));
+    rerenderLog();
+  });
+
+  // 3Dmol.js Clean Toolbar controls (FIX 2)
+  $('#canvasSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCanvas(b.dataset.canvas); });
+  $('#btnVisPocket').addEventListener('click', () => {
+    S.vis.pocket = !S.vis.pocket; syncVisButtons();
+    if (S.models.rec) applyVisualStyles({ keepSurface: true });
+  });
+  $('#btnVisLabels').addEventListener('click', () => {
+    S.vis.labels = !S.vis.labels; syncVisButtons();
+    if (S.models.rec) { refreshLabels(false); S.viewer.render(); }
+  });
+  $('#btnVisSurface').addEventListener('click', () => {
+    S.vis.surface = !S.vis.surface; syncVisButtons();
+    if (S.models.rec) applyVisualStyles({ keepSurface: false });
+  });
+  $('#btnVisCocrystal').addEventListener('click', async () => {
+    if (!S.ws) return;
+    if (S.sel && S.sel.id === null) { toast('Co-crystal reference is already the active ligand.'); return; }
+    S.vis.cocrystal = !S.vis.cocrystal;
+    if (S.vis.cocrystal) {
+      const cc = await ensureCocrystalLoaded();
+      if (!cc || !cc.text) {
+        S.vis.cocrystal = false; syncVisButtons();
+        toast('No co-crystal reference ligand in this workspace (apo).', 'err');
+        return;
+      }
+      if (S.viewer && !S.models.cocrys) {
+        const view = S.viewer.getView();
+        S.models.cocrys = S.viewer.addModel(cc.text, cc.format || 'pdb');
+        S.viewer.setView(view);
+      }
+    }
+    syncVisButtons();
+    if (S.models.rec) applyVisualStyles({ keepSurface: true });
+    updateHud();
+  });
+  $('#btnCenterLig').addEventListener('click', () => {
+    if (!S.viewer) return;
+    if (S.models.lig) S.viewer.zoomTo({ model: S.models.lig });
+    else if (S.models.cocrys) S.viewer.zoomTo({ model: S.models.cocrys });
+    else S.viewer.zoomTo();
+    S.viewer.render();
+  });
+  $('#btnFullView').addEventListener('click', () => { if (S.viewer) { S.viewer.zoomTo(); S.viewer.render(); } });
+  $('#btnSpin').addEventListener('click', () => {
+    S.vis.spin = !S.vis.spin; syncVisButtons();
+    if (S.viewer) S.viewer.spin(S.vis.spin ? 'y' : false);
+  });
+
+  $('#btnToggleLeft').addEventListener('click', () => { $('#leftDock').classList.toggle('collapsed'); setTimeout(resizeViewer, 260); });
+  $('#btnToggleRight').addEventListener('click', () => { $('#rightDock').classList.toggle('collapsed'); setTimeout(resizeViewer, 260); });
+  window.addEventListener('resize', () => { resizeViewer(); drawPharmOnScreen(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pubPop').classList.add('hidden'); $('#envModal').classList.add('hidden'); } });
+  bindTable(); bindPub(); bindEnvPanel();
+}
+
+async function boot() {
+  initTheme(); wire(); syncVisButtons();
+  if (!T) $('#tauriBanner').classList.remove('hidden');
+  const c = localStorage.getItem('ancore.canvas'); setCanvas(c === 'white' ? 'white' : 'dark');
+  if (!hasMol()) { $('#viewerMsg').innerHTML = '3Dmol.js could not be loaded (offline?).<br>3D rendering is disabled — tables, 2D diagram, and stage runs still work.'; }
+  setView('welcome');
+  renderStageCards(); renderTable(); renderInspector(); renderEnvPanels();
+  await initEvents(); await initLaunchpad();
+  await refreshWsList();
+  await detectPython(); await checkEnv();
+}
+boot();
+</script>
+</body>
+</html>

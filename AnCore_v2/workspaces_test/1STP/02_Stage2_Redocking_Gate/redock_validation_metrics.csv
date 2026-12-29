@@ -1,0 +1,7 @@
+phase,rank,rmsd_A,score_vina_kcal_mol,counts_toward_gate,top1_pass
+A_local_diagnostic,-,0.392,-7.1,False,
+B_focused_global_MC,1,0.657,-8.03,True,True
+B_focused_global_MC,2,2.697,-6.46,False,
+B_focused_global_MC,3,2.086,-5.65,False,
+control_stage1_box_global_MC,1,1.063,-7.94,False,
+control_stage1_box_global_MC,2,2.567,-6.48,False,

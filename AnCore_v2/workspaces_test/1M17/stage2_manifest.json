@@ -1,0 +1,507 @@
+{
+  "stage": 2,
+  "version": "2.0.0",
+  "status": "COMPLETED",
+  "pdb_id": "1M17",
+  "cocrystal_ligand_id": "AQ4",
+  "ligand_pdbqt_compiler": "OpenBabel Flexible Torsion Tree",
+  "rmsd_threshold_A": 2.0,
+  "rmsd": {
+    "rmsd_algorithm": "rdkit_GetSubstructMatches_uniquify_False_graph_automorphism",
+    "mode": "graph_automorphism",
+    "superposition": "none (docking-frame RMSD)",
+    "reference_graph": "bond_orders_from_SMILES_template",
+    "n_graph_automorphisms": 1,
+    "atom_ordering_used": "crystal_coord_identity_map",
+    "atom_ordering_validation": [
+      {
+        "ordering": "identity_heavy_atom_order",
+        "self_rmsd_A": 8.1898
+      },
+      {
+        "ordering": "crystal_coord_identity_map",
+        "self_rmsd_A": 0.0
+      }
+    ],
+    "fallback_reason": null,
+    "hungarian_fallback_used": false
+  },
+  "gate_basis": "Phase B Top-1 (lowest score_vina after 3D dedup) pose only; Phase A excluded",
+  "ranking": "ascending score_vina only (RMSD not used for ranking)",
+  "deduplication": "pairwise 3D heavy-atom RMSD < 0.35 A",
+  "phase_a_local_diagnostic": {
+    "role": "local scoring-compatibility diagnostic (excluded from gate and pass rate)",
+    "method": "Vina local_only / optimize() from crystallographic coordinates",
+    "box_size_A": [
+      21.7,
+      14.0,
+      14.0
+    ],
+    "score_vina": -6.15,
+    "rmsd_A": 0.813,
+    "crystal_compatible_le_threshold": true,
+    "pose_file": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1M17/02_Stage2_Redocking_Gate/phaseA_bfgs_local.pdbqt"
+  },
+  "phase_b_independent": {
+    "tag": "focused",
+    "box_size_A": [
+      21.7,
+      14.0,
+      14.0
+    ],
+    "exhaustiveness": 16,
+    "seed": 42,
+    "n_raw_poses": 9,
+    "n_poses_after_dedup": 5,
+    "top1_score_vina": -6.62,
+    "top1_rmsd_A": 1.663,
+    "top1_pass": true,
+    "poses": [
+      {
+        "rank": 1,
+        "score_vina": -6.62,
+        "rmsd_A": 1.663
+      },
+      {
+        "rank": 2,
+        "score_vina": -6.61,
+        "rmsd_A": 1.143
+      },
+      {
+        "rank": 3,
+        "score_vina": -6.52,
+        "rmsd_A": 1.483
+      },
+      {
+        "rank": 4,
+        "score_vina": -6.48,
+        "rmsd_A": 2.663
+      },
+      {
+        "rank": 5,
+        "score_vina": -6.31,
+        "rmsd_A": 5.168
+      }
+    ],
+    "pdbqt_file": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1M17/02_Stage2_Redocking_Gate/phaseB_focused.pdbqt"
+  },
+  "control_stage1_box": {
+    "tag": "stage1_box_control",
+    "box_size_A": [
+      23.7,
+      16.0,
+      16.0
+    ],
+    "exhaustiveness": 8,
+    "seed": 42,
+    "n_raw_poses": 9,
+    "n_poses_after_dedup": 5,
+    "top1_score_vina": -6.98,
+    "top1_rmsd_A": 6.747,
+    "top1_pass": false,
+    "poses": [
+      {
+        "rank": 1,
+        "score_vina": -6.98,
+        "rmsd_A": 6.747
+      },
+      {
+        "rank": 2,
+        "score_vina": -6.56,
+        "rmsd_A": 1.629
+      },
+      {
+        "rank": 3,
+        "score_vina": -6.54,
+        "rmsd_A": 2.447
+      },
+      {
+        "rank": 4,
+        "score_vina": -6.34,
+        "rmsd_A": 5.246
+      },
+      {
+        "rank": 5,
+        "score_vina": -6.33,
+        "rmsd_A": 4.6
+      }
+    ],
+    "pdbqt_file": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1M17/02_Stage2_Redocking_Gate/phaseB_stage1_box_control.pdbqt",
+    "note": "Stage 1 discovery box, same seed, exhaustiveness 8; not used for the gate"
+  },
+  "gate_passed": true,
+  "verdict": "PASS (<= 2.00 A)",
+  "validated_box": {
+    "center_x": 21.697,
+    "center_y": 0.303,
+    "center_z": 52.093,
+    "size_x": 21.7,
+    "size_y": 14.0,
+    "size_z": 14.0,
+    "padding_A": 3.0,
+    "volume_A3": 4253.2,
+    "validated_by": "Phase B Top-1 Vina-ranked pose <= 2.00 A",
+    "redocking_passed": true,
+    "stage1_box_redocking_passed": false,
+    "propagate_to_stage4_recommended": true,
+    "exhaustiveness": 16,
+    "seed": 42
+  },
+  "stage1_box": {
+    "center_x": 21.697,
+    "center_y": 0.303,
+    "center_z": 52.093,
+    "size_x": 23.7,
+    "size_y": 16.0,
+    "size_z": 16.0,
+    "padding_A": 4.0,
+    "volume_A3": 6069.5
+  },
+  "focused_box_size_A": [
+    21.7,
+    14.0,
+    14.0
+  ],
+  "focused_box_volume_A3": 4253.2,
+  "top_rmsd_A": 1.663,
+  "score_vina": -6.62,
+  "score_vinardo": -3.84,
+  "naive_unfocused_rmsd_A": 6.747,
+  "naive_unfocused_score_vina": -6.98,
+  "factorial": {
+    "design": "2x2: pad {4.0, 3.0} x exhaustiveness {8, 16}; gate = Top-1 Vina-ranked Phase B pose",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "summary": [
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 8,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "n_seeds": 5,
+        "n_pass": 1,
+        "pass_rate": 0.2,
+        "mean_top1_rmsd_A": 6.062,
+        "median_top1_rmsd_A": 7.104
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 16,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "n_seeds": 5,
+        "n_pass": 0,
+        "pass_rate": 0.0,
+        "mean_top1_rmsd_A": 7.125,
+        "median_top1_rmsd_A": 7.104
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 8,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "n_seeds": 5,
+        "n_pass": 3,
+        "pass_rate": 0.6,
+        "mean_top1_rmsd_A": 3.553,
+        "median_top1_rmsd_A": 1.529
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 16,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "n_seeds": 5,
+        "n_pass": 3,
+        "pass_rate": 0.6,
+        "mean_top1_rmsd_A": 3.591,
+        "median_top1_rmsd_A": 1.663
+      }
+    ],
+    "cells": [
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 8,
+        "seed": 42,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -6.98,
+        "top1_rmsd_A": 6.747,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 8,
+        "seed": 43,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -6.61,
+        "top1_rmsd_A": 1.36,
+        "top1_pass": true
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 8,
+        "seed": 44,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -7.05,
+        "top1_rmsd_A": 7.104,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 8,
+        "seed": 45,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -7.04,
+        "top1_rmsd_A": 7.277,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 8,
+        "seed": 46,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -7.23,
+        "top1_rmsd_A": 7.821,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 16,
+        "seed": 42,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -7.0,
+        "top1_rmsd_A": 7.084,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 16,
+        "seed": 43,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -7.01,
+        "top1_rmsd_A": 7.032,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 16,
+        "seed": 44,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -7.05,
+        "top1_rmsd_A": 7.104,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 16,
+        "seed": 45,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -7.04,
+        "top1_rmsd_A": 7.277,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 4.0,
+        "exhaustiveness": 16,
+        "seed": 46,
+        "box_size_A": [
+          23.7,
+          16.0,
+          16.0
+        ],
+        "top1_score_vina": -7.06,
+        "top1_rmsd_A": 7.128,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 8,
+        "seed": 42,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -6.62,
+        "top1_rmsd_A": 1.529,
+        "top1_pass": true
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 8,
+        "seed": 43,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -7.13,
+        "top1_rmsd_A": 6.767,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 8,
+        "seed": 44,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -6.68,
+        "top1_rmsd_A": 1.442,
+        "top1_pass": true
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 8,
+        "seed": 45,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -6.87,
+        "top1_rmsd_A": 6.699,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 8,
+        "seed": 46,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -6.74,
+        "top1_rmsd_A": 1.326,
+        "top1_pass": true
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 16,
+        "seed": 42,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -6.62,
+        "top1_rmsd_A": 1.663,
+        "top1_pass": true
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 16,
+        "seed": 43,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -7.13,
+        "top1_rmsd_A": 6.767,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 16,
+        "seed": 44,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -6.68,
+        "top1_rmsd_A": 1.442,
+        "top1_pass": true
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 16,
+        "seed": 45,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -7.17,
+        "top1_rmsd_A": 6.785,
+        "top1_pass": false
+      },
+      {
+        "pad_A": 3.0,
+        "exhaustiveness": 16,
+        "seed": 46,
+        "box_size_A": [
+          21.7,
+          14.0,
+          14.0
+        ],
+        "top1_score_vina": -6.72,
+        "top1_rmsd_A": 1.298,
+        "top1_pass": true
+      }
+    ]
+  },
+  "files": {
+    "cocrystal_input_pdbqt": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1M17/02_Stage2_Redocking_Gate/AQ4_cocrystal_input.pdbqt",
+    "redocked_modes_pdbqt": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1M17/02_Stage2_Redocking_Gate/redocked_modes_phaseB_top5.pdbqt",
+    "superposition_complex_pdb": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1M17/02_Stage2_Redocking_Gate/redock_superposition_complex.pdb",
+    "validation_metrics_csv": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/workspaces_test/1M17/02_Stage2_Redocking_Gate/redock_validation_metrics.csv"
+  }
+}

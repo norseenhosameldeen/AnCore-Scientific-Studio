@@ -1,0 +1,180 @@
+[
+  {
+    "stage": 2,
+    "version": "2.0.0",
+    "status": "COMPLETED",
+    "pdb_id": "PDE5",
+    "cocrystal_ligand_id": "LIG",
+    "ligand_pdbqt_compiler": "OpenBabel Flexible Torsion Tree",
+    "rmsd_threshold_A": 2.0,
+    "rmsd": {
+      "rmsd_algorithm": "spyrmsd.rmsd.symmrmsd_graph_automorphism",
+      "mode": "graph_automorphism",
+      "superposition": "none (docking-frame RMSD)",
+      "reference_graph": "proximity_connectivity_only_no_bond_orders",
+      "n_graph_automorphisms": 4,
+      "atom_ordering_used": "crystal_coord_identity_map",
+      "atom_ordering_validation": [
+        {
+          "ordering": "identity_heavy_atom_order",
+          "self_rmsd_A": 6.9834
+        },
+        {
+          "ordering": "crystal_coord_identity_map",
+          "self_rmsd_A": 0.0
+        }
+      ],
+      "fallback_reason": null,
+      "hungarian_fallback_used": false
+    },
+    "gate_basis": "Phase B Top-1 (lowest score_vina after 3D dedup) pose only; Phase A excluded",
+    "ranking": "ascending score_vina only (RMSD not used for ranking)",
+    "deduplication": "pairwise 3D heavy-atom RMSD < 0.35 A",
+    "phase_a_local_diagnostic": {
+      "role": "local scoring-compatibility diagnostic (excluded from gate and pass rate)",
+      "method": "Vina local_only / optimize() from crystallographic coordinates",
+      "box_size_A": [
+        14.3,
+        16.7,
+        14.4
+      ],
+      "score_vina": -8.3,
+      "rmsd_A": 0.457,
+      "crystal_compatible_le_threshold": true,
+      "pose_file": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PDE5/02_Stage2_Redocking_Gate/phaseA_bfgs_local.pdbqt"
+    },
+    "phase_b_independent": {
+      "tag": "focused",
+      "box_size_A": [
+        14.3,
+        16.7,
+        14.4
+      ],
+      "exhaustiveness": 16,
+      "seed": 42,
+      "n_raw_poses": 9,
+      "n_poses_after_dedup": 5,
+      "top1_score_vina": -8.53,
+      "top1_rmsd_A": 0.806,
+      "top1_pass": true,
+      "poses": [
+        {
+          "rank": 1,
+          "score_vina": -8.53,
+          "rmsd_A": 0.806
+        },
+        {
+          "rank": 2,
+          "score_vina": -8.41,
+          "rmsd_A": 5.859
+        },
+        {
+          "rank": 3,
+          "score_vina": -8.4,
+          "rmsd_A": 5.493
+        },
+        {
+          "rank": 4,
+          "score_vina": -8.25,
+          "rmsd_A": 5.127
+        },
+        {
+          "rank": 5,
+          "score_vina": -7.81,
+          "rmsd_A": 6.765
+        }
+      ],
+      "pdbqt_file": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PDE5/02_Stage2_Redocking_Gate/phaseB_focused.pdbqt"
+    },
+    "control_stage1_box": {
+      "tag": "stage1_box_control",
+      "box_size_A": [
+        16.3,
+        18.7,
+        16.4
+      ],
+      "exhaustiveness": 8,
+      "seed": 42,
+      "n_raw_poses": 9,
+      "n_poses_after_dedup": 5,
+      "top1_score_vina": -8.59,
+      "top1_rmsd_A": 0.78,
+      "top1_pass": true,
+      "poses": [
+        {
+          "rank": 1,
+          "score_vina": -8.59,
+          "rmsd_A": 0.78
+        },
+        {
+          "rank": 2,
+          "score_vina": -8.55,
+          "rmsd_A": 5.787
+        },
+        {
+          "rank": 3,
+          "score_vina": -8.5,
+          "rmsd_A": 5.561
+        },
+        {
+          "rank": 4,
+          "score_vina": -8.4,
+          "rmsd_A": 5.007
+        },
+        {
+          "rank": 5,
+          "score_vina": -7.87,
+          "rmsd_A": 7.276
+        }
+      ],
+      "pdbqt_file": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PDE5/02_Stage2_Redocking_Gate/phaseB_stage1_box_control.pdbqt",
+      "note": "Stage 1 discovery box, same seed, exhaustiveness 8; not used for the gate"
+    },
+    "gate_passed": true,
+    "verdict": "PASS (<= 2.00 A)",
+    "validated_box": {
+      "center_x": -21.47,
+      "center_y": 29.679,
+      "center_z": 63.639,
+      "size_x": 14.3,
+      "size_y": 16.7,
+      "size_z": 14.399999999999999,
+      "padding_A": 3.0,
+      "volume_A3": 3438.9,
+      "validated_by": "Phase B Top-1 Vina-ranked pose <= 2.00 A",
+      "redocking_passed": true,
+      "stage1_box_redocking_passed": true,
+      "propagate_to_stage4_recommended": false,
+      "exhaustiveness": 16,
+      "seed": 42
+    },
+    "stage1_box": {
+      "center_x": -21.47,
+      "center_y": 29.679,
+      "center_z": 63.639,
+      "size_x": 16.3,
+      "size_y": 18.7,
+      "size_z": 16.4,
+      "padding_A": 4.0,
+      "volume_A3": 5000.6
+    },
+    "focused_box_size_A": [
+      14.3,
+      16.7,
+      14.4
+    ],
+    "focused_box_volume_A3": 3438.9,
+    "top_rmsd_A": 0.806,
+    "score_vina": -8.53,
+    "score_vinardo": -5.83,
+    "naive_unfocused_rmsd_A": 0.78,
+    "naive_unfocused_score_vina": -8.59,
+    "factorial": null,
+    "files": {
+      "cocrystal_input_pdbqt": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PDE5/02_Stage2_Redocking_Gate/LIG_cocrystal_input.pdbqt",
+      "redocked_modes_pdbqt": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PDE5/02_Stage2_Redocking_Gate/redocked_modes_phaseB_top5.pdbqt",
+      "superposition_complex_pdb": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PDE5/02_Stage2_Redocking_Gate/redock_superposition_complex.pdb",
+      "validation_metrics_csv": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/PDE5/02_Stage2_Redocking_Gate/redock_validation_metrics.csv"
+    }
+  }
+]

@@ -1,0 +1,11 @@
+target,family,chains,waters,metals,bs_rmsd_A,min_dist_A,clash_gate,s2_focused_A,s2_naive_A,s2_pass,n_total,n_act,n_dec,undef_stereo,covalent_flags,mmff_conv,s4_failed
+AR,Nuclear receptor,A,0,0,0.2106,2.61,PASS,0.527,0.468,True,643,40,603,12,15,643,0
+CDK2,Kinase (Ser/Thr),A,0,0,0.171,2.589,PASS,8.087,8.055,False,1196,40,1156,40,44,1196,2
+DHFR,Oxidoreductase,A,0,0,0.2089,2.604,PASS,0.975,6.207,True,1223,40,1183,46,41,1223,1
+HDAC8,Metalloenzyme (Zn),p,0,1,0.1586,2.598,PASS,1.536,1.562,True,1234,40,1194,17,50,1234,0
+HIV1PR,Aspartic protease,"A,B",0,0,0.1603,2.662,PASS,5.169,5.16,False,1219,40,1179,23,56,1219,0
+P38_ALPHA,Kinase (MAPK),A,0,0,0.221,2.6,PASS,0.77,0.864,True,1222,40,1182,15,68,1222,0
+PARP_1,Transferase,A,0,0,0.2115,2.587,PASS,1.157,1.208,True,1205,40,1165,53,34,1205,2
+PDE5,Metalloenzyme (Zn/Mg),A,0,0,0.1342,2.629,PASS,0.806,0.78,True,1228,40,1188,22,79,1228,0
+PPARG,Nuclear receptor,D,0,0,0.1829,2.59,PASS,2.683,2.688,False,1140,40,1100,16,114,1140,0
+THROMBIN,Serine protease,H,0,0,0.1612,2.563,PASS,0.989,8.366,True,1213,40,1173,58,46,1213,0

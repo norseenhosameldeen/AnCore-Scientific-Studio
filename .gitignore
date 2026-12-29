@@ -1,18 +1,96 @@
-AnCore-Scientific-Studio/
+# ==============================================================================
+# AnCore Scientific Studio — Root .gitignore
+# ==============================================================================
+
+# --- Private manuscript, peer-review & submission briefs (NEVER commit) -------
+AnCore_v2/manuscript/
+AnCore_v2/JMGM-D-26-03343-reviews.pdf
+AnCore_v2/*reviews*.pdf
+AnCore_v2/ancore-v2-0-0-manuscript-brief.md
+AnCore_v2/*Manuscript_Brief*.md
+AnCore_v2/*manuscript-brief*.md
+
+# --- Large archives, build artifacts & third-party raw datasets ---------------
+AnCore_v2/Stage6_Batch1_Results.zip
+AnCore_v2/Stage6_Batch2_Results.zip
+AnCore_v2/*.zip
+AnCore_v2/dekois2_data/
+AnCore_v2/src-tauri/target/
+src-tauri/target/
+ancore-tauri/src-tauri/target/
 **/target/
-.ipynb_checkpoints/
-**/.ipynb_checkpoints/
-*.ipynb
+
+# --- OS, Python, Jupyter, packaging & environment artifacts -------------------
+AnCore-Scientific-Studio/
 AnCore_v1.2_Ultimate_Final_Proposal.pdf
 *.dmg
+*.app
 *.app/
 __pycache__/
 *.py[cod]
+*.pyc
 .venv/
 venv/
 .DS_Store
 **/.DS_Store
 __MACOSX/
 *.icloud
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+*.ipynb
 *.zip
 workspaces/*.zip
+
+# --- Smart filtering for AnCore_v2/benchmarks_dekois2/ ------------------------
+# Keep lightweight stage1/stage2 manifests, summary CSVs, and stage6_triage_summary.csv
+# needed by AnCore_v2/tests/test_ancore_v2.py while excluding multi-GB raw/pose outputs.
+AnCore_v2/benchmarks_dekois2/**/00_Inputs/
+AnCore_v2/benchmarks_dekois2/**/docked_complexes_pdb/
+AnCore_v2/benchmarks_dekois2/**/docked_poses_pdbqt/
+AnCore_v2/benchmarks_dekois2/**/docked_poses_sdf/
+AnCore_v2/benchmarks_dekois2/**/meeko_pdbqt_inputs/
+AnCore_v2/benchmarks_dekois2/**/vina_maps/
+AnCore_v2/benchmarks_dekois2/**/cache/
+AnCore_v2/benchmarks_dekois2/**/per_ligand_cache/
+AnCore_v2/benchmarks_dekois2/**/per_ligand_results/
+AnCore_v2/benchmarks_dekois2/**/trajectories/
+AnCore_v2/benchmarks_dekois2/**/production_export/
+AnCore_v2/benchmarks_dekois2/**/relaxed_complexes/
+AnCore_v2/benchmarks_dekois2/**/_work/
+AnCore_v2/benchmarks_dekois2/**/pdbqt/
+AnCore_v2/benchmarks_dekois2/**/*.pdbqt
+AnCore_v2/benchmarks_dekois2/**/*.dcd
+AnCore_v2/benchmarks_dekois2/**/*.xtc
+AnCore_v2/benchmarks_dekois2/**/*.xml
+AnCore_v2/benchmarks_dekois2/**/*.sdf
+AnCore_v2/benchmarks_dekois2/**/*.pdb
+AnCore_v2/benchmarks_dekois2/*/stage3_manifest.json
+AnCore_v2/benchmarks_dekois2/*/stage4_manifest.json
+AnCore_v2/benchmarks_dekois2/*/stage5_manifest.json
+AnCore_v2/benchmarks_dekois2/**/interaction_contacts.csv
+AnCore_v2/benchmarks_dekois2/**/interaction_fingerprints.csv
+AnCore_v2/benchmarks_dekois2/01_Stage1_Target_and_Pocket/
+AnCore_v2/benchmarks_dekois2/02_Stage2_Redocking_Gate/
+AnCore_v2/benchmarks_dekois2/stage1_manifest.json
+
+# --- Smart filtering for AnCore_v2/workspaces_test/ ---------------------------
+# Keep lightweight stage*_manifest.json, factorial_results.json, and summary CSVs.
+AnCore_v2/workspaces_test/**/docked_complexes_pdb/
+AnCore_v2/workspaces_test/**/docked_poses_pdbqt/
+AnCore_v2/workspaces_test/**/docked_poses_sdf/
+AnCore_v2/workspaces_test/**/meeko_pdbqt_inputs/
+AnCore_v2/workspaces_test/**/vina_maps/
+AnCore_v2/workspaces_test/**/cache/
+AnCore_v2/workspaces_test/**/per_ligand_cache/
+AnCore_v2/workspaces_test/**/per_ligand_results/
+AnCore_v2/workspaces_test/**/trajectories/
+AnCore_v2/workspaces_test/**/production_export/
+AnCore_v2/workspaces_test/**/relaxed_complexes/
+AnCore_v2/workspaces_test/**/_work/
+AnCore_v2/workspaces_test/**/pdbqt/
+AnCore_v2/workspaces_test/**/*.pdbqt
+AnCore_v2/workspaces_test/**/*.dcd
+AnCore_v2/workspaces_test/**/*.xtc
+AnCore_v2/workspaces_test/**/*.xml
+AnCore_v2/workspaces_test/**/*.sdf
+AnCore_v2/workspaces_test/**/*.pdb

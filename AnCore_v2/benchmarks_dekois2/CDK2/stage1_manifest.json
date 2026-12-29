@@ -1,0 +1,243 @@
+{
+  "stage": 1,
+  "version": "2.0.0",
+  "status": "COMPLETED",
+  "pdb_id": "CDK2",
+  "is_apo": false,
+  "box_definition_mode": "cocrystal_ligand",
+  "selected_chain": "A",
+  "selected_chains": [
+    "A"
+  ],
+  "biological_assembly_expanded": false,
+  "cocrystal_ligand_id": "LIG",
+  "ligand_heavy_atoms": 18,
+  "receptor_heavy_atoms": 2247,
+  "retained_waters_count": 0,
+  "retained_metals_count": 0,
+  "retained_metals": [],
+  "pocket_cutoff_A": 5.0,
+  "pocket_residue_count": 14,
+  "pocket_residues": [
+    {
+      "residue_id": "Ile10",
+      "res_name": "ILE",
+      "chain_id": "A",
+      "res_seq": 10,
+      "i_code": "",
+      "chemical_class": "Hydrophobic",
+      "min_distance_A": 3.586,
+      "min_dist_A": 3.586,
+      "heavy_atom_count": 8
+    },
+    {
+      "residue_id": "Val18",
+      "res_name": "VAL",
+      "chain_id": "A",
+      "res_seq": 18,
+      "i_code": "",
+      "chemical_class": "Hydrophobic",
+      "min_distance_A": 3.836,
+      "min_dist_A": 3.836,
+      "heavy_atom_count": 7
+    },
+    {
+      "residue_id": "Ala31",
+      "res_name": "ALA",
+      "chain_id": "A",
+      "res_seq": 31,
+      "i_code": "",
+      "chemical_class": "Hydrophobic",
+      "min_distance_A": 3.216,
+      "min_dist_A": 3.216,
+      "heavy_atom_count": 5
+    },
+    {
+      "residue_id": "Val64",
+      "res_name": "VAL",
+      "chain_id": "A",
+      "res_seq": 64,
+      "i_code": "",
+      "chemical_class": "Hydrophobic",
+      "min_distance_A": 4.235,
+      "min_dist_A": 4.235,
+      "heavy_atom_count": 7
+    },
+    {
+      "residue_id": "Phe80",
+      "res_name": "PHE",
+      "chain_id": "A",
+      "res_seq": 80,
+      "i_code": "",
+      "chemical_class": "Aromatic",
+      "min_distance_A": 3.574,
+      "min_dist_A": 3.574,
+      "heavy_atom_count": 11
+    },
+    {
+      "residue_id": "Glu81",
+      "res_name": "GLU",
+      "chain_id": "A",
+      "res_seq": 81,
+      "i_code": "",
+      "chemical_class": "Charged/Salt-Bridge",
+      "min_distance_A": 3.044,
+      "min_dist_A": 3.044,
+      "heavy_atom_count": 9
+    },
+    {
+      "residue_id": "Phe82",
+      "res_name": "PHE",
+      "chain_id": "A",
+      "res_seq": 82,
+      "i_code": "",
+      "chemical_class": "Aromatic",
+      "min_distance_A": 3.92,
+      "min_dist_A": 3.92,
+      "heavy_atom_count": 11
+    },
+    {
+      "residue_id": "Leu83",
+      "res_name": "LEU",
+      "chain_id": "A",
+      "res_seq": 83,
+      "i_code": "",
+      "chemical_class": "Hydrophobic",
+      "min_distance_A": 2.41,
+      "min_dist_A": 2.41,
+      "heavy_atom_count": 8
+    },
+    {
+      "residue_id": "His84",
+      "res_name": "HIS",
+      "chain_id": "A",
+      "res_seq": 84,
+      "i_code": "",
+      "chemical_class": "Aromatic",
+      "min_distance_A": 3.482,
+      "min_dist_A": 3.482,
+      "heavy_atom_count": 10
+    },
+    {
+      "residue_id": "Gln85",
+      "res_name": "GLN",
+      "chain_id": "A",
+      "res_seq": 85,
+      "i_code": "",
+      "chemical_class": "Polar H-Bonding",
+      "min_distance_A": 3.79,
+      "min_dist_A": 3.79,
+      "heavy_atom_count": 9
+    },
+    {
+      "residue_id": "Asp86",
+      "res_name": "ASP",
+      "chain_id": "A",
+      "res_seq": 86,
+      "i_code": "",
+      "chemical_class": "Charged/Salt-Bridge",
+      "min_distance_A": 3.064,
+      "min_dist_A": 3.064,
+      "heavy_atom_count": 8
+    },
+    {
+      "residue_id": "Lys89",
+      "res_name": "LYS",
+      "chain_id": "A",
+      "res_seq": 89,
+      "i_code": "",
+      "chemical_class": "Charged/Salt-Bridge",
+      "min_distance_A": 4.002,
+      "min_dist_A": 4.002,
+      "heavy_atom_count": 9
+    },
+    {
+      "residue_id": "Leu134",
+      "res_name": "LEU",
+      "chain_id": "A",
+      "res_seq": 134,
+      "i_code": "",
+      "chemical_class": "Hydrophobic",
+      "min_distance_A": 3.16,
+      "min_dist_A": 3.16,
+      "heavy_atom_count": 8
+    },
+    {
+      "residue_id": "Ala144",
+      "res_name": "ALA",
+      "chain_id": "A",
+      "res_seq": 144,
+      "i_code": "",
+      "chemical_class": "Hydrophobic",
+      "min_distance_A": 4.886,
+      "min_dist_A": 4.886,
+      "heavy_atom_count": 5
+    }
+  ],
+  "docking_box": {
+    "center_x": 24.55,
+    "center_y": 28.356,
+    "center_z": 29.251,
+    "size_x": 16.0,
+    "size_y": 16.0,
+    "size_z": 16.0,
+    "padding_A": 4.0,
+    "volume_A3": 4096.0
+  },
+  "backbone_restraint_kcal_mol_A2": 10.0,
+  "receptor_ligand_clearance_A": 2.41,
+  "post_minimization_closest_heavy_atom_A": 2.41,
+  "intra_receptor_min_nonbonded_heavy_dist_A": 2.589,
+  "intra_receptor_clash_count": 0,
+  "binding_site_heavy_atom_rmsd_A": 0.171,
+  "receptor_heavy_atom_rmsd_A": 0.5381,
+  "backbone_heavy_atom_rmsd_A": 0.5698,
+  "intra_receptor_clash_gate": {
+    "status": "PASS",
+    "threshold_A": 2.1,
+    "min_nonbonded_heavy_dist_A": 2.589,
+    "clash_pair_count": 0,
+    "excluded_1_2_and_1_3_pairs": 5435,
+    "metal_coordination_pairs_exempted": 0,
+    "worst_pair": {
+      "atom_1": "A:ASP247.OD1",
+      "atom_2": "A:SER249.OG",
+      "distance_A": 2.589
+    }
+  },
+  "receptor_ligand_clearance_gate": {
+    "status": "PASS",
+    "threshold_A": 2.1,
+    "min_clearance_A": 2.41,
+    "metal_ligand_min_dist_A": null
+  },
+  "clash_gate_verdict": "PASS",
+  "strict_gate": false,
+  "minimization_report": {
+    "pdbfixer_applied": true,
+    "openmm_minimized": true,
+    "forcefield": "amber14-all.xml + implicit/gbn2.xml",
+    "ph": 7.4,
+    "max_iterations": 200,
+    "backbone_restraint_kcal_mol_A2": 10.0,
+    "retained_metals_count": 0,
+    "retained_waters_count": 0,
+    "water_parameterization_mode": "none",
+    "energy_pre_kcal_mol": 94695.79,
+    "energy_post_kcal_mol": -7954.21,
+    "binding_site_heavy_atom_rmsd_A": 0.171,
+    "receptor_heavy_atom_rmsd_A": 0.5381,
+    "backbone_heavy_atom_rmsd_A": 0.5698
+  },
+  "pdbqt_compiler": "OpenBabel (-xr rigid receptor)",
+  "files": {
+    "raw_pdb": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/CDK2/CDK2_raw.pdb",
+    "minimized_receptor_pdb": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/CDK2/01_Stage1_Target_and_Pocket/receptor_prepared_pH74_minimized.pdb",
+    "receptor_pdbqt": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/CDK2/01_Stage1_Target_and_Pocket/receptor_prepared.pdbqt",
+    "cocrystal_ligand_pdb": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/CDK2/01_Stage1_Target_and_Pocket/cocrystal_reference_ligand.pdb",
+    "pocket_shell_pdb": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/CDK2/01_Stage1_Target_and_Pocket/binding_pocket_5A_shell.pdb",
+    "pocket_residues_csv": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/CDK2/01_Stage1_Target_and_Pocket/pocket_residues_table.csv",
+    "vina_config_txt": "/Users/ahmedsenary/Desktop/AnCore-Scientific-Studio-main/AnCore_v2/benchmarks_dekois2/CDK2/01_Stage1_Target_and_Pocket/vina_grid_box_config.txt",
+    "minimized_receptor_sha256": "93045f4380441390b889e351922b62a2c9debf46a9b6111db355f55a95cf21a1"
+  }
+}

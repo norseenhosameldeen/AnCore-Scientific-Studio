@@ -1,180 +1,190 @@
-# AnCore Scientific Studio (v1.2.0)
+# AnCore Scientific Studio v2.0.0
 
-**A six-stage structure-based virtual screening workbench integrating two-phase redocking, Reciprocal Rank Fusion consensus scoring, and a contact-anchored elastic-network pose-persistence heuristic**
+[![Version](https://img.shields.io/badge/version-v2.0.0-2563eb.svg)](https://github.com/norseenhosameldeen/AnCore-Scientific-Studio/releases/tag/v2.0.0)
+[![License](https://img.shields.io/badge/license-Apache--2.0-16a34a.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.12-3776ab.svg)](AnCore_v2/environment_v2.yml)
+[![Desktop](https://img.shields.io/badge/Desktop-Tauri%201.6%20%2F%20Rust-f97316.svg)](AnCore_v2/src-tauri/Cargo.toml)
+[![Physics](https://img.shields.io/badge/Physics-OpenMM%208.5.2-7c3aed.svg)](AnCore_v2/src/stage6_md_triage.py)
+[![Platform](https://img.shields.io/badge/Platform-Local--First%20macOS-111827.svg)](#installation--launch)
 
-**Authors:** Norseen H. Abdelhakim and Ahmed M. Senary
-**Affiliation:** Department of Medicinal Chemistry, Faculty of Pharmacy, Galala University, New Galala 43713, Egypt
-**Release:** `v1.2.0` | **License:** Apache-2.0 | **Preprint:** [ChemRxiv 10.26434/chemrxiv.15012010](https://doi.org/10.26434/chemrxiv.15012010)
-**Archived snapshot (Zenodo):** _DOI to be added_
+**An audit-traceable, local-first six-stage structure-based virtual screening (SBVS) and OpenMM molecular dynamics triage workbench.**
 
----
-
-## 1. What this is (and is not)
-
-AnCore is an open-source research workbench with two parts:
-
-* a **macOS desktop shell** (Rust/Tauri 1.6 + `WKWebView` + 3Dmol.js) in `ancore-tauri/` that loads coordinates and stage tables from a local workspace over a `127.0.0.1` HTTP loopback server;
-* a **six-stage Python engine** in `src/` (PDBFixer, OpenMM 8, RDKit, OpenBabel/Meeko, AutoDock Vina 1.2) that writes JSON manifests and CSV audit tables for every stage.
-
-**Scope and status.** The paper's results were produced on macOS (Apple Silicon, 8-core M1). The desktop application is macOS-only. The Python engine depends on the conda environment below and has not been tested on other platforms by the authors.
-
-**Stage 6 Mode B is not molecular dynamics.** It is a short (1,500 steps, 3.0 ps) contact-anchored elastic-network heuristic whose restraints are scaled by the same Stage 5 contact counts it is later used to rank. It is a ranking heuristic, not a free-energy method and not a validated pose-stability predictor. Mode C only *exports* 100-ns explicit-solvent packages; the 100-ns simulations themselves have not been run or validated here.
+> **Repository layout notice:** **`AnCore_v2/`** houses **AnCore Scientific Studio v2.0.0** (the current, authoritative codebase, desktop shell, DEKOIS 2.0 audit exports, figures, and automated test suite). Root-level legacy folders (`src/`, `ancore-tauri/`, `workspaces/`, `environment.yml`) are archived **v1.2.0** artifacts preserved strictly for backward reference and are superseded by `AnCore_v2/`. See [`AnCore_v2/README.md`](AnCore_v2/README.md) for the standalone v2.0.0 directory guide.
 
 ---
 
-## 2. Version history and benchmark reproducibility note (v1.0 → v1.2.0)
+## Desktop Workbench Preview
 
-The initial prototype (v1.0, ChemRxiv v1) reported different numbers, including a Stage 6 ROC-AUC of 1.000 and a "5.0 ns" label for what is a 3.0 ps heuristic. Those results are **superseded**. v1.2.0 re-implemented Stages 2, 4 and 6, renamed Mode B, and added controls. All v1.2.0 metrics in `workspaces/` correspond to the v1.2.0 manuscript.
+![AnCore Scientific Studio v2.0.0 Desktop GUI](AnCore_v2/figures_v2/Fig1_Desktop_GUI_v2.png)
 
-| Benchmark metric | v1.0 (superseded) | v1.2.0 (this repository) | What changed |
-| :--- | :--- | :--- | :--- |
-| Stage 2 mean redocking RMSD | 0.419 Å (local BFGS only) | **0.906 ± 0.388 Å** (Phase B global MC); **0.524 ± 0.228 Å** (Phase A local BFGS) | Phase B (unbiased global search) reported separately from Phase A (crystal-seeded refinement) |
-| Stage 4 suite ROC-AUC | 0.728 | **0.584** Vina · **0.648** RRF (k = 10) · **0.680** mean ΔG · **0.696** mean Z | Tri-scoring with single-engine ablations |
-| Stage 5 top-T_IFP active, 1IEP | Nilotinib (0.789) | **Imatinib (ABL_ACT_01), T_IFP = 0.833** | T_IFP computed from 3D heavy-atom contacts against the minimized STI reference |
-| Stage 6 ROC-AUC | 1.000 ("5.0 ns") | **0.864** co-crystal-blind contact + dock · **0.912** LOTO · **0.920 ± 0.094** S_relax | Mode B relabelled as a 3.0 ps heuristic; circularity controls added |
-| Stage 6 discrete verdicts | 25/25 decoys rejected | Decoys: 22 UNSTABLE / 3 METASTABLE / 0 STABLE. Actives: 6 STABLE / 9 METASTABLE / **10 UNSTABLE** | The 40% false-negative rate on actives is disclosed |
-
-> **Note on cached or older copies.** Older README text, figures, or the ChemRxiv v1 preprint may show the v1.0 numbers above. The tag `v1.2.0` and the files under `workspaces/` are authoritative.
+*AnCore Scientific Studio v2.0.0 native macOS desktop application (Tauri 1.6 / Rust + `WKWebView` + offline 3Dmol.js), supporting Welcome Hub workspace discovery, dark/light themes, real-time 3D complex inspection, and stage-by-stage audit manifest browsing with zero cloud telemetry.*
 
 ---
 
-## 3. Pipeline
+## Six-Stage Pipeline Architecture (`AnCore_v2/src/`)
 
-| Stage | Script | Engines | Gate / key parameters |
-| :-- | :-- | :-- | :-- |
-| 1 | `src/stage1_target_prep.py` | PDBFixer, OpenMM (`amber14-all` + `implicit/gbn2`), OpenBabel | pH 7.4 protonation; 200-iteration L-BFGS; steric clash gate min d_ij ≥ 2.10 Å; 5.0 Å pocket mapping |
-| 2 | `src/stage2_redock_gate.py` | AutoDock Vina 1.2, SciPy `linear_sum_assignment` | Phase A local BFGS + Phase B focused MC (δ_pad = 3.0 Å, exhaustiveness 16, seed 42); symmetry-corrected RMSD ≤ 2.00 Å |
-| 3 | `src/stage3_ligand_prep.py` | RDKit (ETKDGv3, MMFF94s), OpenBabel/Meeko | `.sdf`/`.mol`/SMILES; 500-iteration MMFF94s; MW, cLogP, TPSA, HBD, HBA, N_rot, QED |
-| 4 | `src/stage4_screening.py` | Vina, Vinardo, AutoDock4 | Discovery box (δ_pad = 4.0 Å, exhaustiveness 8, seed 42); RRF (k = 10); mean Z-score |
-| 5 | `src/stage5_interactions.py` | AnCore 3D radial contact engine | HB ≤ 3.5, SB ≤ 4.2, π ≤ 4.3, halogen ≤ 3.9, hydrophobic ≤ 4.0 Å; T_IFP vs. co-crystal reference. Heavy-atom radial cutoffs only; no donor–H–acceptor angle filtering |
-| 6 | `src/stage6_md_triage.py` | OpenMM 8 (`LangevinMiddleIntegrator`), GROMACS 2024 exporter | Mode A: 100-step unrestrained full-atom minimization. Mode B: 1,500 steps (50 frames × 30 steps, Δt = 2.0 fs, 3.0 ps), γ = 18.0 ps⁻¹, 300 K, seed 42. Mode C: 100-ns package export |
+| Stage | Script | Core Engines & Methodology | Key Quality Gates & Outputs |
+| :---: | :--- | :--- | :--- |
+| **1** | [`stage1_target_prep.py`](AnCore_v2/src/stage1_target_prep.py) | PDBFixer, OpenMM `AMBER14 / GBn2`, OpenBabel | Biological assembly expansion (`REMARK 350 BIOMT`) & interface chain retention; 5.0 Å catalytic metals & bridging crystallographic waters; **holo and apo** pocket/box workflows; pH 7.4 restrained L-BFGS minimization; **Eq. 2 steric clash gate** (`min d_ij >= 2.10 Å`) |
+| **2** | [`stage2_redock_gate.py`](AnCore_v2/src/stage2_redock_gate.py) | AutoDock Vina 1.2, `spyrmsd` | **Non-circular Phase B redocking gate** (`spyrmsd` graph-automorphism symmetry-corrected heavy-atom RMSD `<= 2.00 Å` evaluated strictly on unbiased Phase B Top-1; Phase A crystal-seeded local BFGS excluded from `gate_passed`); clean `SKIPPED_APO` bypass for apo targets |
+| **3** | [`stage3_ligand_prep.py`](AnCore_v2/src/stage3_ligand_prep.py) | `dimorphite_dl`, RDKit (ETKDGv3 / MMFF94s), Meeko | pH 7.4 microspecies ionization (`dimorphite_dl` with OpenBabel/SMARTS fallback), ETKDGv3 3D conformer generation & MMFF94s relaxation, Meeko PDBQT preparation, physicochemical descriptors, and automated **undefined-stereocenter & covalent-warhead audit flags** |
+| **4** | [`stage4_tri_screening.py`](AnCore_v2/src/stage4_tri_screening.py) | AutoDock Vina, Vinardo, AutoDock4 (pairwise/grid) | Tri-scoring consensus docking fused via **tie-aware Cormack Reciprocal Rank Fusion (`RRF k=60`)**, reported alongside single-engine scores, RawMean, and Mean Z-score comparators |
+| **5** | [`stage5_interaction_fingerprints.py`](AnCore_v2/src/stage5_interaction_fingerprints.py) | AnCore 3D Multi-Chain Geometric IFP Engine | Multi-chain interaction fingerprints enforcing **`D–H···A >= 120°`** hydrogen-bond angular geometry (with explicit distance-only fallback tracking when hydrogens are absent) and Tanimoto IFP similarity (`T_IFP`) to the co-crystal reference |
+| **6** | [`stage6_md_triage.py`](AnCore_v2/src/stage6_md_triage.py) | OpenMM 8.5.2 (`AMBER14 / GAFF-2.11 / GBn2` & `TIP3P`), GROMACS template exporter | **Mode A**: all-atom minimization; **Mode B**: unbiased all-atom Langevin MD triage (clash relief, core/full RMSD, pocket & polar contact retention with zero-polar-contact guard); **Mode C**: explicit-solvent `TIP3P / PME` 50–100 ns production package export (see GROMACS `TEMPLATE_ONLY` notice below) |
 
-**Mode B implementation details (as coded in v1.2.0).**
-
-* Receptor atoms are partitioned into three radial zones about the pocket centre: inner (≤ 8.0 Å, harmonic restraints k = 1,450 kJ mol⁻¹ nm⁻² on backbone N/CA/C/O and 680 on side-chain heavy atoms), buffer (8–12 Å, k = 2,092), and massless outer scaffold (> 12 Å). The receptor is truncated at **15.0 Å** from the pocket centre at the call site in `stage6_md_triage.py` (the function default of 16.0 Å is overridden).
-* Ligand heavy atoms form an elastic network; Stage 5 polar and hydrophobic contacts become harmonic springs; a continuous outward pull `f_desolv = max(14, 290 − 15.5·I_anchor)` and confinement `k_conf = 180 + 18.5·I_anchor` act on the ligand.
-* `I_anchor` is built from Stage 5 contact counts (`N_polar`, `N_ref`, `T_IFP`), ligand HBD/HBA, heavy-atom count and a **rigid-steroid term** that applies when N_rot = 0 and E_Vina ≤ −9.0 kcal/mol (+3.5 in `I_anchor`, and +2.5 in the effective-anchor count of S_relax). In the benchmark this term affects only 17β-estradiol (3ERT).
-* **Parameter provenance.** All Mode B constants were set during development while inspecting results on the five benchmark targets. They are not independent of the benchmark (see Section 5).
-* **Time axis.** `time_ns_series` in the exported trajectory CSVs/figures is a legacy plotting scale (5.0 × frame / n_frames). The integration itself is 3.0 ps.
+> **Mode C GROMACS Export Notice (`TEMPLATE_ONLY`):** Mode C writes ready-to-run OpenMM explicit-solvent (`AMBER14 / TIP3P / PME`) systems (`complex_solvated.pdb`, `system.xml`, Python driver) plus GROMACS `.mdp` and shell driver templates. GROMACS export is explicitly marked `TEMPLATE_ONLY`: ligand `.itp` topology files must be generated with `acpype` or `openff-interchange` prior to running `gmx grompp` — AnCore never fabricates GAFF `.itp` files, and Mode B implicit-solvent triage metrics are never substituted for Mode C explicit-solvent production MD.
 
 ---
 
-## 4. Benchmark (development set)
+## 10-Target DEKOIS 2.0 Benchmark Summary
 
-**Composition.** 5 targets × 10 ligands = 50 screened complexes (25 literature actives, 25 presumed-inactive decoys), plus 5 co-crystal references (55 complexes). Actives are hand-selected literature compounds (potencies in manuscript Table S6). Decoys are generic ZINC-style compounds that are *presumed* inactive, **not** DUD-E-generated, and **not strictly property-matched** (mean N_rot 6.32 vs. 4.08, actives vs. decoys). The five co-crystal ligands (or their close analogs) are also among the actives, and the co-crystal reference defines `N_ref` and `T_IFP`.
+All headline metrics below are taken verbatim from [`AnCore_v2/audit_exports/master_audit_v2.json`](AnCore_v2/audit_exports/master_audit_v2.json) and the companion CSV tables in [`AnCore_v2/audit_exports/`](AnCore_v2/audit_exports/) across **10 diverse DEKOIS 2.0 targets** (`AR`, `CDK2`, `DHFR`, `HDAC8`, `HIV1PR`, `P38_ALPHA`, `PARP_1`, `PDE5`, `PPARG`, `THROMBIN`) comprising **11,523 prepared compounds** (`400` actives, `11,123` decoys; `11,518` docked/analyzed, `5` Stage 4 failures).
 
-| PDB | Co-crystal ref. | Stage 2 redock RMSD (Phase B / A) | Stage 4 AUC (Vina / RRF / Z̄) | Co-crystal-blind contact + dock AUC | LOTO AUC | Stage 6 S_relax AUC | Mode A top-lead RMSD (E_min) |
-| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| 1IEP | STI (imatinib) | 0.712 / 0.337 Å | 0.680 / 0.680 / 0.680 | 0.840 | 0.840 | 0.800 | Nilotinib 0.585 Å (−9,597.8 kcal/mol) |
-| 3ERT | OHT (4-OHT) | 1.373 / 0.488 Å | 1.000 / 1.000 / 1.000 | 1.000 | 0.960 | 1.000 | Raloxifene 0.405 Å (−7,958.0) |
-| 1UYG | PU2 (purine) | 0.761 / 0.640 Å | 0.440 / 0.480 / 0.600 | 0.800 | 0.800 | 0.840 | Luminespib 0.294 Å (−6,958.1) |
-| 1M17 | AQ4 (erlotinib) | 1.234 / 0.855 Å | 0.600 / 0.760 / 0.800 | 0.800 | 0.960 | 0.960 | Lapatinib 0.569 Å (−15,455.9) |
-| 1STP | BTN (D-biotin) | 0.449 / 0.302 Å | 0.200 / 0.320 / 0.400 | 0.880 | 1.000 | 1.000 | D-Biotin 0.348 Å (−4,035.2) |
-| **Mean** | 5 targets | **0.906 / 0.524 Å** | **0.584 / 0.648 / 0.696** | **0.864 ± 0.083** | **0.912 ± 0.087** | **0.920 ± 0.094** | **0.440 ± 0.131 Å** |
+### Scoring & Interaction Fingerprint Performance (10-Target Mean)
 
-* Within-target stratified bootstrap (2,000 resamples, 5 actives + 5 decoys resampled per target): Vina-only 0.584 [0.440, 0.736]; mean Z 0.696 [0.552, 0.840]; S_relax 0.920 [0.836, 0.992]. Reported p-values are one-sided paired bootstrap p-values versus Vina-only.
-* Mode B verdict audit: decoys 22 UNSTABLE / 3 METASTABLE / 0 STABLE; actives 6 STABLE / 9 METASTABLE / 10 UNSTABLE (**40% false-negative rate**). Do **not** use the Mode B UNSTABLE label as a rejection filter for flexible multi-rotor ligands.
-* The shuffled control in `run_ablation_and_controls.py` permutes the Mode B ⟨RMSD⟩ values across ligands within each target (200 permutations, seed 42), then rescoring. It tests whether the pairing of drift with ligand identity matters. It does not re-run Mode B with permuted contacts.
+| Method | Mean ROC-AUC | SD ROC-AUC | Mean PR-AUC | Mean EF1% | Mean EF5% | Mean BEDROC20 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| AutoDock Vina | 0.637 | 0.087 | 0.079 | 3.08 | 2.80 | 0.167 |
+| Vinardo | 0.666 | 0.101 | 0.120 | 4.35 | 3.90 | 0.224 |
+| AutoDock4 (AD4) | 0.622 | 0.160 | 0.109 | 4.86 | 2.95 | 0.185 |
+| RawMean (Tri-Score) | 0.664 | 0.130 | 0.109 | 4.60 | 3.15 | 0.206 |
+| MeanZ (Tri-Score) | 0.661 | 0.139 | 0.109 | 4.35 | 3.20 | 0.200 |
+| **RRF (`k = 60`, Tri-Score)** | **0.675** | **0.128** | **0.109** | **4.35** | **3.05** | **0.206** |
+| **Stage 5 `T_IFP` (`IFP_Tanimoto`)** | **0.677** | **0.090** | **0.115** | **5.58** | **4.15** | **0.235** |
 
----
+### Key Validation & Audit Highlights
 
-## 5. Limitations and honest interpretation
+* **Stage 1 Steric Clash Gate:** **10/10 targets PASS** (`min d_ij >= 2.563 Å`, well above the `2.10 Å` threshold).
+* **Stage 2 Non-Circular Redocking Gate:** **7/10 targets PASS** (`<= 2.00 Å` Phase B Top-1 `spyrmsd`: `AR` 0.527 Å, `DHFR` 0.975 Å, `HDAC8` 1.536 Å, `P38_ALPHA` 0.770 Å, `PARP_1` 1.157 Å, `PDE5` 0.806 Å, `THROMBIN` 0.989 Å; disclosed failures: `CDK2`, `HIV1PR`, `PPARG`).
+* **Analogue & Ligand-Property Controls:** `RRF k=60` mean ROC-AUC remains **0.675** after excluding close co-crystal analogues (Morgan Tanimoto `Tc < 0.70`), and outperforms all 7 ligand-only descriptor baselines (highest: HBD `0.610`, cLogP `0.576`, MW `0.566`).
+* **Stage 5 Angular H-Bond Filtering:** Across `11,518` analyzed complexes, Stage 5 accepted `13,127` angle-validated H-bonds (`2,082` distance-fallback) and **rejected 19,648 geometrically invalid H-bonds** (`D–H···A < 120°`), achieving higher mean active vs. decoy `T_IFP` on **10/10 targets** (`Mean ROC-AUC = 0.677`).
+* **Stage 6 OpenMM MD Triage:** Evaluated across `8` non-metalloenzyme targets (`79` Mode B OK, `1` failed): relieved **56/56** positive docked steric clashes (`100%` relief to negative interaction energies) and separated actives from decoys via `pocket_contact_retention` (median `0.971` vs. `0.941`, two-sided Mann–Whitney `p = 0.0080`, Holm–Bonferroni **`p_Holm = 0.0477`**). Size/charge diagnostics (`rho_size_eint = -0.466`, `rho_charge_eint = 0.0392`) are transparently reported.
+* **Automated Validation Suite:** **7/7** unit and regression tests pass in [`AnCore_v2/tests/test_ancore_v2.py`](AnCore_v2/tests/test_ancore_v2.py).
 
-1. **Small, non-standard benchmark.** AUC rests on 5 actives vs. 5 decoys per target; EF20% takes only the values {0, 1, 2}. DUD-E/LIT-PCBA-scale evaluation (≈1:50 ratios) has not been done.
-2. **In-sample Stage 6 results.** Mode B constants were set while viewing these five targets. LOTO refits only linear weights on features designed using all five targets, so it does not remove this dependence. Treat the 0.920 (and 0.864/0.912) figures as in-sample, descriptive results.
-3. **Input/output overlap in Mode B.** Restraint strengths depend on Stage 5 contact counts; ranking by Mode B outputs partly re-measures those counts. Most of the gain over Vina-only is already reached by the co-crystal-blind contact-count control (0.864).
-4. **No ligand-property or other trivial baselines** have been reported yet (e.g., HBD/HBA/N_rot-only scoring).
-5. **Single docking seed** (42) for all Vina runs. No replicate-seed confidence intervals.
-6. **Mode A** (100-step minimization) shows only local relaxation of docked poses; it is not evidence of pose correctness.
-7. **Stage 2 gate.** Phase A starts from the crystal pose and is pooled with Phase B poses, so a pass is partly seeded by the answer. The 1M17 naive-box failure (5.549 Å) is a single-seed observation.
-8. **Stage 5** uses heavy-atom radial cutoffs without angle filtering.
+> **Obtaining Raw DEKOIS 2.0 Datasets:** Third-party raw DEKOIS 2.0 input files (`dekois2_data/`, `00_Inputs/`) and multi-gigabyte docked pose/trajectory caches are excluded from Git to respect third-party redistribution terms and keep cloning fast. Download the official DEKOIS 2.0 benchmark sets from the [DEKOIS 2.0 repository (University of Tübingen)](http://www.pharmchem.uni-tuebingen.de/dekois/) (Bauer et al., *J. Chem. Inf. Model.* 2013, 53, 1447–1462) and place them under `AnCore_v2/dekois2_data/` to re-run the full benchmark from scratch via [`AnCore_v2/src/run_dekois2_benchmark.py`](AnCore_v2/src/run_dekois2_benchmark.py). Lightweight stage manifests, audit exports, and triage summaries are included so the test suite passes out of the box on a fresh clone.
 
 ---
 
-## 6. Reproducibility status (v1.2.0)
+## Installation & Launch
 
-| Item | Location | Status |
-| :-- | :-- | :-- |
-| Per-target stage manifests and CSV/PDB outputs | `workspaces/<PDB>/` | Included |
-| Suite summaries (Stages 1–6) | `workspaces/stage{1..6}_suite_summary.json` | Included; Stage 2, 4 and 6 values cross-checked against the manuscript |
-| Single-engine/RRF ablations, N_polar and T_IFP controls, co-crystal-blind control, shuffled-drift control, LOTO, stratified bootstrap | `run_ablation_and_controls.py` (repository root) | Included; run `python3 run_ablation_and_controls.py --workspaces-dir workspaces` |
-| Integrity checks on workspaces/source | `src/verify_q1_compliance.py` → `workspaces/q1_compliance_audit.json` | Included |
-| 1M17 focused-grid (δ_pad = 3.0 Å, exhaustiveness 16) Stage 4–6 rerun | — | **Artifacts not yet in `workspaces/`**; to be added |
-| Unbiased AMBER/GAFF 12–6/10–12 relaxation control (AUC 0.688) | — | **Script/outputs not yet located**; to be added |
-| Pooled 50-compound bootstrap CIs (e.g., S_relax 0.895 [0.798, 0.967]) | — | Not in the ablation script output; to be added |
-| Zenodo archive with DOI | — | To be added |
+### Option A — Pre-Built macOS Desktop App (`.dmg`)
 
-**Known housekeeping items.** Manifests record absolute paths from the authors' machine (`/Users/.../AnCore_v1.2/...`); Stage 6 reads receptor paths from the Stage 1 manifest, so re-running on another machine requires regenerating the workspace from Stage 1. The CLI silently ignores unrecognized flags (`parse_known_args`).
+Download the signed/packaged macOS `.dmg` installer directly from **[GitHub Releases `v2.0.0`](https://github.com/norseenhosameldeen/AnCore-Scientific-Studio/releases/tag/v2.0.0)**, drag **AnCore Scientific Studio.app** to `Applications`, and point the Welcome Hub to any workspace directory (or install the Conda environment below to launch pipeline runs directly from the GUI).
 
----
+### Option B — Build & Run from Source (Conda + Tauri / Rust)
 
-## 7. Installation and quick start
+**Prerequisites:** Miniforge/Conda (macOS Apple Silicon `arm64`), [Rust toolchain](https://rustup.rs/), and Tauri CLI v1 (`cargo install tauri-cli --version "^1.5"`).
 
 ```bash
 git clone https://github.com/norseenhosameldeen/AnCore-Scientific-Studio.git
 cd AnCore-Scientific-Studio
-conda env create -f environment.yml
-conda activate ancore
-```
 
-**Run the full pipeline for one benchmark target** (writes to `workspaces/1STP/`):
+# 1. Create the version-locked Python 3.12 / OpenMM 8.5.2 environment
+conda env create -f AnCore_v2/environment_v2.yml
+conda activate ancore-v2
 
-```bash
-python3 src/ancore_custom_runner.py --pdb-id 1STP --out-dir workspaces
-```
+# 2. Launch the desktop workbench in development mode
+cd AnCore_v2/src-tauri && cargo tauri dev
 
-**Run all five benchmark targets:**
-
-```bash
-python3 src/ancore_custom_runner.py --run-all --out-dir workspaces
-```
-
-> Flags accepted by the runner: `--pdb-id`, `--run-all`, `--exhaustiveness`, `--out-dir`, `--export-bundle`, `--bundle-only`, `--export-dir`. Other flags (for example `--stage`, `--project-dir`, `--pdb`, `--workspace`) are **not** recognized and are silently ignored; if no `--pdb-id` is given, the runner processes all five targets. Step-by-step execution and custom targets are provided through the desktop application.
-
-**Re-compute ablations and controls from the shipped workspaces:**
-
-```bash
-python3 run_ablation_and_controls.py --workspaces-dir workspaces
-python3 src/verify_q1_compliance.py --out-dir workspaces
-```
-
-**Build the macOS application** (requires [Rust](https://rustup.rs/) and `cargo install tauri-cli`):
-
-```bash
-cd ancore-tauri
-./build_tauri_dmg.sh
+# Or build the standalone macOS .app / .dmg bundle
+cd AnCore_v2/src-tauri && cargo tauri build
 ```
 
 ---
 
-## 8. Repository layout
+## Six-Stage Custom Target CLI Walkthrough
 
+Activate the environment first (`conda activate ancore-v2`) from the repository root.
+
+### 1. Holo Target Workflow (Co-Crystal Ligand Present)
+
+```bash
+# Stage 1 — Target prep (biological assembly + 5.0 Å metals/waters + OpenMM relaxation + clash gate)
+python3 AnCore_v2/src/stage1_target_prep.py \
+  --pdb-id 1STP --out-dir workspaces_custom/1STP \
+  --chain ALL --keep-interface-chains --keep-metals --keep-waters
+
+# Stage 2 — Non-circular Phase B redocking gate (spyrmsd <= 2.00 Å)
+python3 AnCore_v2/src/stage2_redock_gate.py \
+  --pdb-id 1STP --out-dir workspaces_custom --exhaustiveness 16 --seed 42
+
+# Stage 3 — pH 7.4 ligand ionization (dimorphite_dl) + ETKDGv3/MMFF94s + stereo/warhead audit
+python3 AnCore_v2/src/stage3_ligand_prep.py \
+  --pdb-id 1STP --out-dir workspaces_custom --smiles my_ligands.smi --ph 7.4
+
+# Stage 4 — Tri-scoring consensus docking (Vina + Vinardo + AD4, RRF k=60)
+python3 AnCore_v2/src/stage4_tri_screening.py \
+  --pdb-id 1STP --out-dir workspaces_custom --box-source auto --exhaustiveness 8 --rrf-k 60 --seed 42
+
+# Stage 5 — Multi-chain angle-filtered interaction fingerprints (D-H...A >= 120 deg)
+python3 AnCore_v2/src/stage5_interaction_fingerprints.py \
+  --pdb-id 1STP --out-dir workspaces_custom
+
+# Stage 6 — OpenMM AMBER14/GAFF-2.11/GBn2 Mode A/B triage + Mode C explicit TIP3P export
+python3 AnCore_v2/src/stage6_md_triage.py \
+  --pdb-id 1STP --out-dir workspaces_custom --mode all --top-n 5 --prod-ps 50.0 --prod-ns 100.0 --seed 42
 ```
-├── src/                      # six-stage Python engine + integrity checker
-├── ancore-tauri/             # Tauri/Rust shell and WKWebView UI (ui/index.html)
-├── src-tauri/, ui/           # Tauri sources at repository root
-├── workspaces/               # five-target benchmark outputs (manifests, CSV, PDB, figures, Mode C packages)
-├── run_ablation_and_controls.py
-├── environment.yml, requirements.txt
-└── LICENSE                   # Apache-2.0
+
+### 2. Apo Target Workflow (Ligand-Free Receptor)
+
+Provide either an explicit 3D search box (`--box-center X Y Z --box-size SX SY SZ`) or binding-site residue identifiers (`--pocket-residues "A:315,A:318,A:381"`):
+
+```bash
+# Stage 1 — Apo preparation (flags is_apo=True in stage1_manifest.json)
+python3 AnCore_v2/src/stage1_target_prep.py \
+  --pdb-id MY_APO --local-pdb receptor_apo.pdb --out-dir workspaces_custom/MY_APO \
+  --apo --box-center 15.2 28.4 10.6 --box-size 22.0 22.0 22.0
+
+# Stage 2 — Automatically records status="SKIPPED_APO" and gate_passed=null
+python3 AnCore_v2/src/stage2_redock_gate.py \
+  --pdb-id MY_APO --out-dir workspaces_custom
+
+# Stages 3–6 — Proceed identically to the Holo workflow above
+python3 AnCore_v2/src/stage3_ligand_prep.py --pdb-id MY_APO --out-dir workspaces_custom --smiles my_ligands.smi --ph 7.4
+python3 AnCore_v2/src/stage4_tri_screening.py --pdb-id MY_APO --out-dir workspaces_custom --box-source stage1 --rrf-k 60 --seed 42
+python3 AnCore_v2/src/stage5_interaction_fingerprints.py --pdb-id MY_APO --out-dir workspaces_custom
+python3 AnCore_v2/src/stage6_md_triage.py --pdb-id MY_APO --out-dir workspaces_custom --mode B --top-n 5 --seed 42
+```
+
+### 3. Automated Verification Suite
+
+Verify all 7 mathematical invariants, apo/biological-assembly workflows, non-circular Stage 2 gates, 10-target audit integrity, and Stage 6 clash relief on a fresh clone:
+
+```bash
+pytest AnCore_v2/tests/test_ancore_v2.py -v
 ```
 
 ---
 
-## 9. Citation
+## Repository Structure
 
-> Abdelhakim, N. H., & Senary, A. M. (2026). *AnCore: A Six-Stage Structure-Based Virtual Screening Pipeline Integrating Two-Phase Redocking, Reciprocal Rank Fusion Consensus Scoring, and a Contact-Anchored Elastic-Network Pose-Persistence Heuristic.* ChemRxiv. https://doi.org/10.26434/chemrxiv.15012010
-
-```bibtex
-@article{abdelhakim2026ancore,
-  title   = {AnCore: A Six-Stage Structure-Based Virtual Screening Pipeline Integrating Two-Phase Redocking, Reciprocal Rank Fusion Consensus Scoring, and a Contact-Anchored Elastic-Network Pose-Persistence Heuristic},
-  author  = {Abdelhakim, Norseen H. and Senary, Ahmed M.},
-  year    = {2026},
-  journal = {ChemRxiv},
-  doi     = {10.26434/chemrxiv.15012010}
-}
+```text
+├── AnCore_v2/                          # ★ AnCore Scientific Studio v2.0.0 (Current Release)
+│   ├── src/                            #   6-stage Python engine + DEKOIS 2.0 benchmark runner
+│   ├── ui/                             #   Offline desktop frontend (HTML/JS + 3Dmol-min.js)
+│   ├── src-tauri/                      #   Tauri 1.6 / Rust macOS native shell
+│   ├── tests/                          #   7-test automated validation suite (test_ancore_v2.py)
+│   ├── audit_exports/                  #   Authoritative DEKOIS 2.0 JSON & CSV audit tables
+│   ├── figures_v2/                     #   Publication & GUI showcase figures (Fig1–Fig5)
+│   ├── benchmarks_dekois2/             #   Lightweight 10-target manifests & summary CSVs
+│   ├── workspaces_test/                #   Lightweight Holo/Apo/1STP/factorial test manifests
+│   ├── environment_v2.yml              #   Version-locked Conda environment (Python 3.12 / OpenMM 8.5.2)
+│   └── README.md                       #   Standalone v2.0.0 guide
+├── src/, ancore-tauri/, workspaces/    # Archived v1.2.0 artifacts (superseded by AnCore_v2/)
+├── LICENSE                             # Apache License 2.0
+└── README.md                           # This file
 ```
 
-## 10. License
+---
 
-Distributed under the Apache License 2.0. See [`LICENSE`](LICENSE).
+## Authors, License & Citation
+
+* **Authors:** Norseen H. Abdelhakim and Ahmed M. Senary
+* **Affiliation:** Department of Medicinal Chemistry, Faculty of Pharmacy, Galala University, New Galala 43713, Egypt
+* **License:** Distributed under the **Apache License 2.0** (see [`LICENSE`](LICENSE) and [`AnCore_v2/src-tauri/Cargo.toml`](AnCore_v2/src-tauri/Cargo.toml)).
+
+### Citation
+
+If you use AnCore Scientific Studio v2.0.0 in published research, please cite the accompanying *Journal of Molecular Graphics and Modelling* (JMGM) manuscript (under revision) and the software release:
+
+> Abdelhakim, N. H., & Senary, A. M. (2026). *AnCore Scientific Studio v2.0.0: A Local-First Six-Stage Structure-Based Virtual Screening and OpenMM Molecular Dynamics Triage Workbench.* Manuscript submitted to *Journal of Molecular Graphics and Modelling* (superseding ChemRxiv preprint [10.26434/chemrxiv.15012010](https://doi.org/10.26434/chemrxiv.15012010)). Software repository: https://github.com/norseenhosameldeen/AnCore-Scientific-Studio (tag `v2.0.0`).
